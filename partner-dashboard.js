@@ -281,7 +281,7 @@ async function loadClickStatistics() {
     if (error) {
         throw error;
     }
-    alert(JSON.stringify(data));
+
     const monthElement = document.getElementById("pd-clicks-month");
     
     if (monthElement) {
@@ -537,16 +537,8 @@ async function claimPartnerBonus(bonusId, button) {
 
 function renderPerformance(data) {
 
-    document.getElementById(
-        "pd-total-clicks"
-    ).textContent = formatNumber(
-        data.total_clicks
-    );
-
-
-    document.getElementById(
-        "pd-conversion-rate"
-    ).textContent = `${Number(data.conversion_rate || 0).toFixed(2)}%`;
+    // Total clicks and conversion rate are filled by
+    // loadClickStatistics() and updateConversionRate().
 
 }
 
@@ -1326,6 +1318,13 @@ async function initialisePartnerDashboard() {
 
 
       await loadDashboardData();
+
+        // Click statistics must never stop the dashboard from opening
+        try {
+            await loadClickStatistics();
+        } catch (clickError) {
+            console.error("Click statistics error:", clickError);
+        }
 
 await loadTransactions(true);
 
