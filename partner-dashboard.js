@@ -281,7 +281,7 @@ async function loadClickStatistics() {
     if (error) {
         throw error;
     }
-    
+    alert(JSON.stringify(data));
     const monthElement = document.getElementById("pd-clicks-month");
     
     if (monthElement) {
