@@ -239,10 +239,10 @@ if (xenaAcceptance && xenaWhatsAppButton) {
     fetch("https://mqikyjkuomgmedryzpay.supabase.co/rest/v1/rpc/record_referral_click", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json",
-            "apikey": "sb_publishable_x3kV_QEE3pE6XNy94FMdVA_NdvvvbsW",
-            "Authorization": "Bearer sb_publishable_x3kV_QEE3pE6XNy94FMdVA_NdvvvbsW"
-        },
+    "Content-Type": "application/json",
+    "apikey": "sb_publishable_x3kV_QEE3pE6XNy94FMdVA_NdvvvbsW",
+    "Authorization": "Bearer sb_publishable_x3kV_QEE3pE6XNy94FMdVA_NdvvvbsW"
+},
         body: JSON.stringify({
             p_referral_code: code,
             p_landing_path: window.location.pathname
