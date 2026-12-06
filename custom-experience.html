@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Custom Experience | Lovebirdslovemore</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+    <nav>
+
+        <!-- LOGO -->
+        <a href="index.html" class="logo">
+            <img src="lovebirds_no_background.png" alt="Lovebirdslovemore">
+        </a>
+
+        <!-- MOBILE MENU BUTTON -->
+        <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <!-- NAVIGATION LINKS -->
+        <ul class="nav-links">
+
+            <li>
+                <a href="index.html#home">Home</a>
+            </li>
+
+            <!-- SERVICES DROPDOWN -->
+            <li class="dropdown">
+
+                <button
+                    type="button"
+                    class="dropdown-toggle"
+                    aria-expanded="false"
+                    aria-controls="services-submenu"
+                >
+                    Our Services
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+
+                <ul class="dropdown-menu" id="services-submenu">
+
+                    <li>
+                        <a href="emotional-support.html">Emotional Support</a>
+                    </li>
+
+                    <li>
+                        <a href="love-experiences.html">Love Experiences</a>
+                    </li>
+
+                    <li>
+                        <a href="xenas-event-world.html">Surprise Deliveries</a>
+                    </li>
+
+                </ul>
+            </li>
+
+            <li>
+                <a href="our-story.html">Our Story</a>
+            </li>
+
+            <li>
+                <a href="contact-us.html#faqs">FAQs</a>
+            </li>
+
+            <li>
+                <a href="contact-us.html">Contact Us</a>
+            </li>
+            <li>
+    <a href="partner-register.html">
+        Referral Partners
+    </a>
+</li>
+
+            <li>
+                <a href="refund-request.html">Request a Refund</a>
+            </li>
+
+            <li>
+                <a href="experience-cart.html">
+                    <i class="fas fa-shopping-bag"></i>
+                    Cart <span id="cart-count">0</span>
+                </a>
+            </li>
+
+        </ul>
+
+    </nav>
+</header>
+
+<main>
+<!-- CUSTOM EXPERIENCE HERO -->
+
+<section class="custom-hero reveal">
+
+    <div class="custom-hero-content">
+
+        <p class="hero-eyebrow">
+            BEYOND THE ORDINARY
+        </p>
+
+        <h1>
+            Your Idea.
+            <span>Our Creativity.</span>
+        </h1>
+
+        <p>
+            Some moments deserve something different.
+            Tell us what you have in mind, and let's explore
+            how we can turn your idea into a meaningful experience.
+        </p>
+
+        <a href="#custom-request-form" class="primary-btn">
+            Share Your Idea
+            <i class="fas fa-arrow-right"></i>
+        </a>
+
+    </div>
+
+    <div class="custom-hero-image">
+
+        <img src="custom-experience-hero.jpg"
+             alt="An elegant arrangement of thoughtful gifts and flowers">
+
+    </div>
+
+</section>
+<!-- CUSTOM EXPERIENCE REQUEST FORM -->
+<section class="custom-request-section reveal" id="custom-request-form">
+
+    <div class="custom-request-heading">
+        <p class="section-eyebrow">LET'S CREATE SOMETHING UNIQUE</p>
+
+        <h2>
+            Tell Us What
+            <span>You Have in Mind.</span>
+        </h2>
+
+        <p>
+            Share a few details about your idea.
+            We'll review your request and get back to you
+            with the possibilities.
+        </p>
+    </div>
+
+    <form class="custom-request-form" id="custom-experience-form">
+
+        <div class="form-group">
+            <label for="customer-name">Your Full Name</label>
+            <input
+                type="text"
+                id="customer-name"
+                name="customerName"
+                placeholder="Enter your full name"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="customer-email">Email Address</label>
+            <input
+                type="email"
+                id="customer-email"
+                name="customerEmail"
+                placeholder="Enter your email address"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="customer-phone">Phone Number</label>
+            <input
+                type="tel"
+                id="customer-phone"
+                name="customerPhone"
+                placeholder="Enter your phone number"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="experience-type">What Kind of Experience Do You Have in Mind?</label>
+
+            <select id="experience-type" name="experienceType" required>
+                <option value="">Select an experience</option>
+                <option value="birthday">Birthday Celebration</option>
+                <option value="anniversary">Anniversary</option>
+                <option value="romantic">Romantic Experience</option>
+                <option value="surprise">Surprise Experience</option>
+                <option value="special-occasion">Special Occasion</option>
+                <option value="other">Something Different</option>
+            </select>
+        </div>
+<div class="form-group">
+    <label for="preferred-language">
+        Preferred Language
+        <span>(For call-based experiences)</span>
+    </label>
+
+    <select id="preferred-language" name="preferredLanguage">
+        <option value="">Select a language if applicable</option>
+        <option value="English">English</option>
+        <option value="Igbo">Igbo</option>
+    </select>
+
+    <small>
+        If your experience involves a personalised call,
+        let us know the language you'd prefer.
+    </small>
+</div>
+        <div class="form-group">
+            <label for="recipient-name">Who Is This Experience For?</label>
+            <input
+                type="text"
+                id="recipient-name"
+                name="recipientName"
+                placeholder="Enter the recipient's name"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="occasion-date">Preferred Date</label>
+            <input
+                type="date"
+                id="occasion-date"
+                name="occasionDate"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="experience-budget">Your Estimated Budget</label>
+
+            <select id="experience-budget" name="experienceBudget" required>
+                <option value="">Select your budget range</option>
+                <option value="below-5000">Below ₦5,000</option>
+                <option value="5000-10000">₦5,000 – ₦10,000</option>
+                <option value="10000-20000">₦10,000 – ₦20,000</option>
+                <option value="20000-50000">₦20,000 – ₦50,000</option>
+                <option value="above-50000">Above ₦50,000</option>
+                <option value="discuss">I'd like to discuss my budget</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="experience-description">Describe Your Idea</label>
+
+            <textarea
+                id="experience-description"
+                name="experienceDescription"
+                rows="6"
+                placeholder="Tell us what you would love us to create. The more details you share, the better we can understand your vision."
+                required
+            ></textarea>
+        </div>
+<div class="form-consent">
+
+    <label>
+        <input
+            type="checkbox"
+            name="marketingConsent"
+            value="yes"
+        >
+
+        <span>
+            Yes, I'd love to receive promotional emails,
+            special offers and updates from Lovebirdslovemore.
+        </span>
+    </label>
+
+</div>
+        <button type="submit" class="primary-btn">
+            Submit My Request
+            <i class="fas fa-arrow-right"></i>
+        </button>
+
+<div class="form-note">
+
+    <i class="fas fa-info-circle"></i>
+
+    <p>
+        Every great experience begins with an idea.
+        Once we receive your request, our team will review
+        your vision and get in touch to discuss the details,
+        possibilities and next steps.
+        Your experience will only be confirmed after
+        the arrangements have been agreed upon.
+    </p>
+
+</div>
+
+    </form>
+
+</section>
+</main>
+
+
+<!-- CUSTOM EXPERIENCE FOOTER -->
+<footer class="experience-page-footer">
+
+    <a href="love-experiences.html" class="back-home">
+        <i class="fas fa-arrow-left"></i>
+        Back to Love Experiences
+    </a>
+
+    <p>
+        &copy; 2026 Lovebirdslovemore. All rights reserved.
+    </p>
+
+</footer>
+
+
+<script src="js/main.js" defer></script>
+<script src="js/custom-experience.js" defer></script>
+</body>
+
+</html>

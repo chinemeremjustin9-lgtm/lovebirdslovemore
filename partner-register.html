@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Become a Referral Partner | Lovebirdslovemore</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="partner-register-page">
+
+   <!-- HEADER --><header>
+    <nav>
+        <a href="index.html" class="logo">
+            <img src="lovebirds_no_background.png" alt="Lovebirdslovemore">
+        </a>    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <ul class="nav-links">
+
+    <li>
+        <a href="index.html#home">Home</a>
+    </li>
+
+    <!-- SERVICES DROPDOWN -->
+    <li class="dropdown">
+
+        <button
+            type="button"
+            class="dropdown-toggle"
+            aria-expanded="false"
+            aria-controls="services-submenu"
+        >
+            Our Services
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
+
+        <ul class="dropdown-menu" id="services-submenu">
+
+            <li>
+                <a href="emotional-support.html">
+                    Emotional Support
+                </a>
+            </li>
+
+            <li>
+                <a href="love-experiences.html">
+                    Love Experiences
+                </a>
+            </li>
+
+            <li>
+                <a href="xenas-event-world.html">
+                    Surprise Deliveries 
+                </a>
+            </li>
+
+        </ul>
+
+    </li>
+
+    <li>
+        <a href="our-story.html">Our Story</a>
+    </li>
+
+    <li>
+        <a href="contact-us.html#faqs">FAQs</a>
+    </li>
+
+    <li>
+        <a href="contact-us.html">Contact Us</a>
+    </li>
+<li>
+    <a href="partner-register.html">
+        Referral Partners
+    </a>
+</li>
+    <li>
+        <a href="refund-request.html">Request a Refund</a>
+    </li>
+
+    <li>
+        <a href="experience-cart.html">
+            <i class="fas fa-shopping-bag"></i>
+            Cart <span id="cart-count">0</span>
+        </a>
+    </li>
+
+</ul>
+</nav>
+
+</header>
+   <main class="partner-register-container">
+
+    <!-- PREMIUM HERO SECTION -->
+    <section class="partner-register-hero reveal">
+
+        <div class="partner-hero-content">
+
+            <p class="partner-hero-label">
+                LOVEBIRDSLOVEMORE REFERRAL PARTNERS
+            </p>
+
+            <h1>
+                Share the Love.<br>
+                <span>Earn With Us.</span>
+            </h1>
+
+            <p class="partner-hero-description">
+                Turn your connections into an opportunity.
+                Introduce people to meaningful experiences and
+                emotional support services while earning
+                commissions from successful referrals.
+            </p>
+
+            <div class="partner-benefits">
+
+                <div class="partner-benefit">
+                    <i class="fa-solid fa-link"></i>
+                    <span>Your own referral link</span>
+                </div>
+
+                <div class="partner-benefit">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Track your referral performance</span>
+                </div>
+
+                <div class="partner-benefit">
+                    <i class="fa-solid fa-wallet"></i>
+                    <span>Earn commissions on successful referrals</span>
+                </div>
+
+            </div>
+
+            <p class="partner-hero-note">
+                Your network. Your referrals. Your rewards.
+            </p>
+
+        </div>
+
+        <div class="partner-hero-image">
+            <img
+                src="refer-earn.jpg"
+                alt="People building meaningful partnerships">
+        </div>
+
+    </section>
+
+
+    <!-- REGISTRATION FORM -->
+    <section class="partner-register-form-section reveal">
+
+        <div class="partner-form-heading">
+            <p class="partner-form-label">GET STARTED</p>
+
+            <h2>Become a Referral Partner</h2>
+
+            <p>
+                Create your account and submit your application
+                to join the Lovebirdslovemore Referral Partners Programme.
+            </p>
+        </div>
+
+
+        <form id="partner-registration-form">
+
+            <!-- PERSONAL INFORMATION -->
+            <div class="partner-form-group">
+
+                <h3>
+                    <i class="fa-regular fa-user"></i>
+                    Personal Information
+                </h3>
+
+                <label for="partner-full-name">Full Name</label>
+                <input
+                    type="text"
+                    id="partner-full-name"
+                    name="full_name"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    required>
+
+                <label for="partner-email">Email Address</label>
+                <input
+                    type="email"
+                    id="partner-email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    autocomplete="email"
+                    required>
+
+                <label for="partner-phone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="partner-phone"
+                    name="phone"
+                    placeholder="Enter your phone number"
+                    autocomplete="tel"
+                    required>
+
+            </div>
+
+
+            <!-- ACCOUNT SECURITY -->
+            <div class="partner-form-group">
+
+                <h3>
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Account Security
+                </h3>
+
+                <label for="partner-password">Create Password</label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="partner-password"
+                        name="password"
+                        placeholder="Minimum 8 characters"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required>
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        aria-label="Show password"
+                        aria-controls="partner-password"
+                        onclick="togglePassword('partner-password', this)">
+
+                        <i class="fa-solid fa-eye"></i>
+
+                    </button>
+
+                </div>
+
+
+                <label for="partner-confirm-password">
+                    Confirm Password
+                </label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="partner-confirm-password"
+                        name="confirm_password"
+                        placeholder="Re-enter your password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required>
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        aria-label="Show password"
+                        aria-controls="partner-confirm-password"
+                        onclick="togglePassword('partner-confirm-password', this)">
+
+                        <i class="fa-solid fa-eye"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- BANK DETAILS -->
+            <div class="partner-form-group">
+
+                <h3>
+                    <i class="fa-solid fa-building-columns"></i>
+                    Bank Details
+                </h3>
+
+                <p class="partner-bank-note">
+                    Provide the account details where your
+                    approved referral earnings will be paid.
+                </p>
+
+                <label for="partner-bank">Bank / Financial Institution</label>
+
+                <select
+                    id="partner-bank"
+                    name="bank_name"
+                    required>
+
+                    <option value="">Select your bank or financial institution</option>
+
+                    <optgroup label="Commercial Banks">
+
+                        <option value="Access Bank">Access Bank</option>
+                        <option value="Citibank Nigeria">Citibank Nigeria</option>
+                        <option value="Ecobank Nigeria">Ecobank Nigeria</option>
+                        <option value="Fidelity Bank">Fidelity Bank</option>
+                        <option value="First Bank of Nigeria">First Bank of Nigeria</option>
+                        <option value="First City Monument Bank">First City Monument Bank (FCMB)</option>
+                        <option value="Globus Bank">Globus Bank</option>
+                        <option value="Guaranty Trust Bank">Guaranty Trust Bank (GTBank)</option>
+                        <option value="Keystone Bank">Keystone Bank</option>
+                        <option value="Parallex Bank">Parallex Bank</option>
+                        <option value="Polaris Bank">Polaris Bank</option>
+                        <option value="PremiumTrust Bank">PremiumTrust Bank</option>
+                        <option value="Providus Bank">Providus Bank</option>
+                        <option value="Signature Bank">Signature Bank</option>
+                        <option value="Stanbic IBTC Bank">Stanbic IBTC Bank</option>
+                        <option value="Standard Chartered Bank">Standard Chartered Bank</option>
+                        <option value="Sterling Bank">Sterling Bank</option>
+                        <option value="SunTrust Bank">SunTrust Bank</option>
+                        <option value="Union Bank">Union Bank</option>
+                        <option value="United Bank for Africa">United Bank for Africa (UBA)</option>
+                        <option value="Unity Bank">Unity Bank</option>
+                        <option value="Wema Bank">Wema Bank</option>
+                        <option value="Zenith Bank">Zenith Bank</option>
+
+                    </optgroup>
+
+
+                    <optgroup label="Microfinance Banks">
+
+                        <option value="AB Microfinance Bank">AB Microfinance Bank</option>
+                        <option value="Accion Microfinance Bank">Accion Microfinance Bank</option>
+                        <option value="Advans La Fayette Microfinance Bank">Advans La Fayette Microfinance Bank</option>
+                        <option value="Baobab Microfinance Bank">Baobab Microfinance Bank</option>
+                        <option value="BoI Microfinance Bank">BoI Microfinance Bank</option>
+                        <option value="Carbon Microfinance Bank">Carbon Microfinance Bank</option>
+                        <option value="FairMoney Microfinance Bank">FairMoney Microfinance Bank</option>
+                        <option value="Fina Trust Microfinance Bank">Fina Trust Microfinance Bank</option>
+                        <option value="Grooming Microfinance Bank">Grooming Microfinance Bank</option>
+                        <option value="LAPO Microfinance Bank">LAPO Microfinance Bank</option>
+                        <option value="Mainstreet Microfinance Bank">Mainstreet Microfinance Bank</option>
+                        <option value="Moniepoint Microfinance Bank">Moniepoint Microfinance Bank</option>
+                        <option value="NIRSAL Microfinance Bank">NIRSAL Microfinance Bank</option>
+                        <option value="PalmPay Microfinance Bank">PalmPay Microfinance Bank</option>
+                        <option value="VFD Microfinance Bank">VFD Microfinance Bank</option>
+
+                    </optgroup>
+
+
+                    <optgroup label="Digital Banks and Payment Institutions">
+
+                        <option value="Kuda Microfinance Bank">Kuda</option>
+                        <option value="OPay">OPay</option>
+                        <option value="PalmPay Microfinance Bank">PalmPay</option>
+                        <option value="Moniepoint Microfinance Bank">Moniepoint</option>
+                        <option value="Rubies Microfinance Bank">Rubies</option>
+                        <option value="Sparkle Microfinance Bank">Sparkle</option>
+                        <option value="Mint Finex MFB">Mint Finex MFB</option>
+                        <option value="VFD Microfinance Bank">VFD</option>
+
+                    </optgroup>
+
+                </select>
+
+
+                <label for="partner-account-name">Account Name</label>
+
+                <input
+                    type="text"
+                    id="partner-account-name"
+                    name="account_name"
+                    placeholder="Enter the account holder's name"
+                    autocomplete="off"
+                    required>
+
+
+                <label for="partner-account-number">Account Number</label>
+
+                <input
+                    type="text"
+                    id="partner-account-number"
+                    name="account_number"
+                    placeholder="Enter your 10-digit account number"
+                    inputmode="numeric"
+                    maxlength="10"
+                    pattern="[0-9]{10}"
+                    autocomplete="off"
+                    required>
+
+            </div>
+
+<!-- COMMISSION DISCLOSURE -->
+<div class="referral-commission">
+
+    <span>YOUR CURRENT COMMISSION RATE</span>
+
+    <strong>15%</strong>
+
+    <p>
+        Earn 15% commission on eligible purchases
+        made through your referral link.
+    </p>
+
+    <small>
+        As Lovebirdslovemore grows, the commission rate
+        may be reviewed and increased. Any changes will
+        be communicated to our referral partners.
+    </small>
+
+</div>
+            <!-- POLICY ACCEPTANCE -->
+            <div class="partner-policy-acceptance">
+
+                <input
+                    type="checkbox"
+                    id="partner-policy-accepted"
+                    required>
+
+                <label for="partner-policy-accepted">
+                    I have read and agree to the
+                    <a href="referral-policy.html" target="_blank">
+                        Referral Partners Policy
+                    </a>.
+                </label>
+
+            </div>
+
+
+            <!-- SUBMIT -->
+            <button
+                type="submit"
+                id="partner-register-submit">
+
+                Submit Application
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </button>
+
+
+            <p
+                id="partner-registration-message"
+                role="status"
+                aria-live="polite">
+            </p>
+            <div class="partner-login-prompt">
+    <span>Already a Partner?</span>
+    <a href="partner-login.html">Sign in</a>
+</div>
+
+
+            <p class="partner-approval-note">
+                <i class="fa-solid fa-circle-info"></i>
+                All applications are subject to review and approval.
+                Submitting this form does not automatically activate
+                your Referral Partner account.
+            </p>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer class="experience-page-footer">
+
+    <a href="index.html" class="back-home">
+        Back to Lovebirdslovemore
+    </a>
+
+    <p>&copy; 2026 Lovebirdslovemore. All rights reserved.</p>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="partner-register.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

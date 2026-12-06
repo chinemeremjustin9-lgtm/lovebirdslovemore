@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Book an Experience | Lovebirdslovemore</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+    <div class="booking-notice" id="booking-notice" hidden>
+<div class="booking-notice-text">
+    <h3>Experience Added Successfully!</h3>
+    
+    <p>
+        Your booking has been added to your cart.
+        Would you like to add another experience or proceed to checkout?
+    </p>
+    
+    <div class="booking-notice-actions">
+      <a href="love-experiences.html#experiences" class="notice-secondary-btn">
+            <i class="fas fa-plus"></i>
+            Add Another Experience
+        </a>
+        
+        <a href="experience-cart.html" class="notice-primary-btn">
+            Proceed to Checkout
+            <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+    
+    <a href="booking-policies.html" class="notice-policy-link">
+        <i class="fas fa-file-alt"></i>
+        Review Booking Policies
+    </a>
+</div>
+        <button type="button" id="close-booking-notice" aria-label="Close notification">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+</div>
+<!-- HEADER -->
+<header>
+    <nav>
+
+        <!-- LOGO -->
+        <a href="index.html" class="logo">
+            <img src="lovebirds_no_background.png" alt="Lovebirdslovemore">
+        </a>
+
+        <!-- MOBILE MENU BUTTON -->
+        <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <!-- NAVIGATION LINKS -->
+        <ul class="nav-links">
+
+            <li>
+                <a href="index.html#home">Home</a>
+            </li>
+
+            <!-- SERVICES DROPDOWN -->
+            <li class="dropdown">
+
+                <button
+                    type="button"
+                    class="dropdown-toggle"
+                    aria-expanded="false"
+                    aria-controls="services-submenu"
+                >
+                    Our Services
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+
+                <ul class="dropdown-menu" id="services-submenu">
+
+                    <li>
+                        <a href="emotional-support.html">Emotional Support</a>
+                    </li>
+
+                    <li>
+                        <a href="love-experiences.html">Love Experiences</a>
+                    </li>
+
+                    <li>
+                        <a href="xenas-event-world.html">Surprise Deliveries</a>
+                    </li>
+
+                </ul>
+            </li>
+
+            <li>
+                <a href="our-story.html">Our Story</a>
+            </li>
+
+            <li>
+                <a href="contact-us.html#faqs">FAQs</a>
+            </li>
+
+            <li>
+                <a href="contact-us.html">Contact Us</a>
+            </li>
+            <li>
+    <a href="partner-register.html">
+        Referral Partners
+    </a>
+</li>
+
+            <li>
+                <a href="refund-request.html">Request a Refund</a>
+            </li>
+
+            <li>
+                <a href="experience-cart.html">
+                    <i class="fas fa-shopping-bag"></i>
+                    Cart <span id="cart-count">0</span>
+                </a>
+            </li>
+
+        </ul>
+
+    </nav>
+</header>
+
+
+    <main>
+
+<!-- BOOKING HERO -->
+<section class="booking-hero reveal">
+
+    <div class="booking-hero-content">
+
+        <p class="hero-eyebrow">LOVE EXPERIENCES</p>
+
+        <h1>Make Someone Feel Special.</h1>
+
+        <p>
+            Every meaningful gesture begins with an intention.
+            Tell us what you have in mind, and let us help you
+            create an experience worth remembering.
+        </p>
+
+    </div>
+
+</section>
+
+        <!-- SELECTED EXPERIENCE -->
+        <section class="selected-experience reveal">
+
+            <div>
+                <p class="section-label">YOUR SELECTED EXPERIENCE</p>
+
+                <h2 id="experience-name">Loading experience...</h2>
+
+                <p id="experience-description"></p>
+            </div>
+
+            <div class="experience-price">
+                <span>Price</span>
+                <h3 id="experience-price">₦0</h3>
+            </div>
+
+        </section>
+
+
+        <!-- BOOKING FORM -->
+        <section class="experience-form-section reveal">
+
+            <div class="form-heading">
+
+                <p class="section-label">BOOKING DETAILS</p>
+
+                <h2>Let's Make It Personal.</h2>
+<p id="booking-mode-notice" hidden>
+    You are editing an existing booking. Update your details below
+    to save your changes.
+</p>
+                <p>
+                    Please provide the details below.
+                    Each booking is for one recipient only.
+                </p>
+
+            </div>
+
+
+            <form id="experience-booking-form">
+
+                <!-- RECIPIENT DETAILS -->
+                <div class="form-group-section">
+
+                    <h3>01. Who Is This Experience For?</h3>
+
+                 <label for="recipient-name">
+    Recipient's Full Name
+</label>
+
+<input
+    type="text"
+    id="recipient-name"
+    required
+    minlength="3"
+    pattern="[A-Za-zÀ-ÖØ-öø-ÿ]+([ '-][A-Za-zÀ-ÖØ-öø-ÿ]+)+"
+    title="Please enter your full name, including your first and last name."
+>
+
+<label for="recipient-relationship">
+    What Is Your Relationship With Them?
+</label>
+
+<input
+    type="text"
+    id="recipient-relationship"
+    required
+>
+
+<label for="recipient-familiar-name">
+    What Do They Know You As?
+</label>
+
+<input
+    type="text"
+    id="recipient-familiar-name"
+    required
+>
+                    <label for
+                    ">
+                        <label for="recipient-phone">
+    Primary Phone Number
+</label>
+
+<input
+    type="tel"
+    id="recipient-phone"
+    required
+    minlength="11"
+    maxlength="11"
+    pattern="[0-9]{11}"
+    inputmode="numeric"
+    title="Please enter a valid 11-digit Nigerian phone number."
+>
+
+<label for="confirm-recipient-phone">
+    Confirm Phone Number
+</label>
+
+<input
+    type="tel"
+    id="confirm-recipient-phone"
+    required
+    minlength="11"
+    maxlength="11"
+    pattern="[0-9]{11}"
+    inputmode="numeric"
+    title="Please re-enter the same 11-digit phone number."
+>
+
+<label for="recipient-alt-phone">
+    Alternative Phone Number (Optional)
+</label>
+
+<input
+    type="tel"
+    id="recipient-alt-phone"
+>
+
+                    <p class="form-note">
+                        Please ensure the supplied phone numbers are
+                        correct and active. Successful delivery may
+                        depend on the recipient being reachable.
+                    </p>
+
+                </div>
+
+
+                <!-- CALL INTENTION -->
+                <div class="form-group-section">
+
+                    <h3>02. Tell Us Your Intention</h3>
+
+                    <p>
+                        What would you like us to communicate?
+                        Share the details, message or feelings you
+                        want expressed during the call.
+                    </p>
+
+                    <textarea
+                        id="call-intention"
+                        rows="6"
+                        placeholder="Tell us your mind..."
+                        required></textarea>
+
+                </div>
+
+
+                <!-- CALL PREFERENCES -->
+                <div class="form-group-section">
+
+                    <h3>03. Call Preferences</h3>
+
+                    <label for="call-language">
+                        Preferred Language
+                    </label>
+
+                    <select id="call-language" required>
+                        <option value="">Select a language</option>
+                        <option value="English">English</option>
+                        <option value="Igbo">Igbo</option>
+                    </select>
+
+
+                    <label for="preferred-date">
+                        Preferred Date
+                    </label>
+
+                    <input type="date" id="preferred-date" required>
+
+
+                    <label for="preferred-time">
+                        Preferred Time
+                    </label>
+
+                    <select id="preferred-time" required>
+    <option value="">Select a date first</option>
+</select>
+
+<p class="form-note" id="slot-message" hidden></p>
+
+
+                    <label for="additional-instructions">
+                        Additional Instructions (Optional)
+                    </label>
+
+                    <textarea
+                        id="additional-instructions"
+                        rows="4"
+                        placeholder="Anything else we should know?"></textarea>
+
+                </div>
+<!-- SPECIAL OCCASION DETAILS -->
+
+<div class="form-group-section" id="special-occasion-section" hidden>
+
+    <h3>04. Which Occasion Are You Celebrating?</h3>
+
+    <label for="special-occasion">Select an Occasion</label>
+
+    <select id="special-occasion">
+        <option value="">Choose an occasion</option>
+        <option value="Mother's Day">Mother's Day</option>
+        <option value="Father's Day">Father's Day</option>
+        <option value="Valentine's Day">Valentine's Day</option>
+        <option value="Christmas">Christmas</option>
+        <option value="Easter">Easter</option>
+        <option value="Salah / Eid">Salah / Eid</option>
+        <option value="Other">Other</option>
+    </select>
+
+    <div id="other-occasion-details" hidden>
+
+        <label for="other-occasion">Tell Us About the Occasion</label>
+
+        <textarea
+            id="other-occasion"
+            rows="4"
+            placeholder="Please describe the occasion you'd like to celebrate..."
+        ></textarea>
+
+    </div>
+
+</div>
+
+                <!-- SONG REQUEST -->
+                <div class="form-group-section">
+
+                    <h3>05. Would You Like Us to Play a Song?</h3>
+
+                    <p>
+                        Add a musical touch to the experience.
+                        Song playback is subject to availability
+                        and technical limitations.
+                    </p>
+
+                    <label for="song-choice">Your Preference</label>
+
+                    <select id="song-choice" required>
+                        <option value="">Select an option</option>
+                        <option value="yes">Yes, please</option>
+                        <option value="no">No, thank you</option>
+                    </select>
+
+
+                  <div id="song-details" hidden>
+
+    <label for="song-title">Song Title</label>
+    <input type="text" id="song-title">
+
+    <label for="song-artist">Artist</label>
+    <input type="text" id="song-artist">
+
+    <label for="song-message">Special Message or Dedication (Optional)</label>
+
+    <textarea
+        id="song-message"
+        rows="4"
+        placeholder="Is there anything you'd like us to say when the song is played?"
+    ></textarea>
+
+</div>
+                <!-- ADD TO CART -->
+                <div class="booking-submit">
+
+                    <p>
+                        You're creating one individual booking.
+                        You can add more recipients to your cart
+                        before checking out.
+                    </p>
+
+                    <button type="submit" id="add-to-cart">
+                        <i class="fas fa-shopping-bag"></i>
+                        Add to Cart
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+ <footer class="experience-page-footer reveal">
+
+    <a href="index.html" class="back-home">
+        Back to Lovebirdslovemore
+    </a>
+
+    <p>&copy; 2026 Lovebirdslovemore. All rights reserved.</p>
+
+</footer>
+
+
+    <script src="js/main.js" defer></script>
+    <script src="js/experience-booking.js" defer></script>
+
+</body>
+</html>

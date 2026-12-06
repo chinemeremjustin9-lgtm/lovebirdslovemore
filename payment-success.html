@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment Status | Lovebirdslovemore</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+
+<header>
+    <nav>
+
+        <!-- LOGO -->
+        <a href="index.html" class="logo">
+            <img src="lovebirds_no_background.png" alt="Lovebirdslovemore">
+        </a>
+
+        <!-- MOBILE MENU BUTTON -->
+        <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <!-- NAVIGATION LINKS -->
+        <ul class="nav-links">
+
+            <li>
+                <a href="index.html#home">Home</a>
+            </li>
+
+            <!-- SERVICES DROPDOWN -->
+            <li class="dropdown">
+
+                <button
+                    type="button"
+                    class="dropdown-toggle"
+                    aria-expanded="false"
+                    aria-controls="services-submenu"
+                >
+                    Our Services
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+
+                <ul class="dropdown-menu" id="services-submenu">
+
+                    <li>
+                        <a href="emotional-support.html">Emotional Support</a>
+                    </li>
+
+                    <li>
+                        <a href="love-experiences.html">Love Experiences</a>
+                    </li>
+
+                    <li>
+                        <a href="xenas-event-world.html">Surprise Deliveries</a>
+                    </li>
+
+                </ul>
+            </li>
+
+            <li>
+                <a href="our-story.html">Our Story</a>
+            </li>
+
+            <li>
+                <a href="contact-us.html#faqs">FAQs</a>
+            </li>
+
+            <li>
+                <a href="contact-us.html">Contact Us</a>
+            </li>
+            <li>
+    <a href="partner-register.html">
+        Referral Partners
+    </a>
+</li>
+
+            <li>
+                <a href="refund-request.html">Request a Refund</a>
+            </li>
+
+            <li>
+                <a href="experience-cart.html">
+                    <i class="fas fa-shopping-bag"></i>
+                    Cart <span id="cart-count">0</span>
+                </a>
+            </li>
+
+        </ul>
+
+    </nav>
+</header>
+
+<main>
+
+    <section class="payment-success-section">
+
+        <div class="payment-success-card" aria-live="polite">
+
+            <!-- 1. CHECKING THE PAYMENT -->
+            <div id="ps-loading" class="payment-success-state">
+                <div class="payment-success-icon payment-success-icon-wait">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <p class="payment-success-label">PLEASE WAIT</p>
+                <h1>Confirming Your Payment...</h1>
+                <p class="payment-success-text">
+                    We're confirming your payment with our payment partner.
+                    This usually takes only a few seconds. Please don't
+                    close this page.
+                </p>
+            </div>
+
+            <!-- 2. PAYMENT CONFIRMED -->
+            <div id="ps-success" class="payment-success-state" hidden>
+                <div class="payment-success-icon payment-success-icon-ok">
+                    <i class="fas fa-circle-check"></i>
+                </div>
+                <p class="payment-success-label">PAYMENT CONFIRMED</p>
+                <h1>Your Booking Has Been Recorded.</h1>
+                <p class="payment-success-text">
+                    Thank you for choosing Lovebirdslovemore. A confirmation
+                    email will be sent to the email address you provided.
+                </p>
+
+                <div class="payment-success-summary">
+                    <div class="payment-success-row">
+                        <span>Order Reference</span>
+                        <strong id="ps-order-ref">-</strong>
+                    </div>
+                    <div class="payment-success-row">
+                        <span>Amount Paid</span>
+                        <strong id="ps-amount">-</strong>
+                    </div>
+                </div>
+
+                <div class="payment-success-bookings">
+                    <h2>Your Bookings</h2>
+                    <ul id="ps-bookings"></ul>
+                </div>
+
+                <p class="payment-success-note">
+                    Please keep your order reference. If you don't see our
+                    email within a few minutes, check your spam folder or
+                    contact us.
+                </p>
+
+                <div class="payment-success-actions">
+                    <a href="index.html" class="payment-success-btn">Back to Lovebirdslovemore</a>
+                    <a href="love-experiences.html" class="payment-success-btn-outline">Explore More Experiences</a>
+                </div>
+            </div>
+
+            <!-- 3. PAYMENT NOT COMPLETED -->
+            <div id="ps-failed" class="payment-success-state" hidden>
+                <div class="payment-success-icon payment-success-icon-bad">
+                    <i class="fas fa-circle-xmark"></i>
+                </div>
+                <p class="payment-success-label">PAYMENT NOT COMPLETED</p>
+                <h1>We Couldn't Confirm Your Payment.</h1>
+                <p class="payment-success-text">
+                    Your payment wasn't completed, so no booking has been
+                    confirmed. You haven't been charged for an unsuccessful
+                    payment. You can go back to your cart and try again.
+                </p>
+                <div class="payment-success-actions">
+                    <a href="experience-cart.html" class="payment-success-btn">Return to Cart</a>
+                    <a href="contact-us.html" class="payment-success-btn-outline">Contact Us</a>
+                </div>
+            </div>
+
+            <!-- 4. STILL PENDING AFTER WAITING -->
+            <div id="ps-slow" class="payment-success-state" hidden>
+                <div class="payment-success-icon payment-success-icon-wait">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+                <p class="payment-success-label">STILL CONFIRMING</p>
+                <h1>Your Payment Is Taking a Little Longer.</h1>
+                <p class="payment-success-text">
+                    We haven't received confirmation yet. If you were charged,
+                    please don't pay again. Your booking will be recorded as
+                    soon as the payment is confirmed. If you need help,
+                    contact us with the reference below.
+                </p>
+                <div class="payment-success-summary">
+                    <div class="payment-success-row">
+                        <span>Payment Reference</span>
+                        <strong id="ps-slow-ref">-</strong>
+                    </div>
+                </div>
+                <div class="payment-success-actions">
+                    <button type="button" id="ps-check-again" class="payment-success-btn">Check Again</button>
+                    <a href="contact-us.html" class="payment-success-btn-outline">Contact Us</a>
+                </div>
+            </div>
+
+            <!-- 5. REFERENCE NOT FOUND -->
+            <div id="ps-notfound" class="payment-success-state" hidden>
+                <div class="payment-success-icon payment-success-icon-bad">
+                    <i class="fas fa-circle-question"></i>
+                </div>
+                <p class="payment-success-label">WE COULDN'T FIND THIS PAYMENT</p>
+                <h1>This Payment Link Isn't Valid.</h1>
+                <p class="payment-success-text">
+                    We couldn't find a payment matching this link. Please check
+                    that you opened the full link, or contact us for help.
+                </p>
+                <div class="payment-success-actions">
+                    <a href="experience-cart.html" class="payment-success-btn">Return to Cart</a>
+                    <a href="contact-us.html" class="payment-success-btn-outline">Contact Us</a>
+                </div>
+            </div>
+
+            <!-- 6. CONNECTION PROBLEM -->
+            <div id="ps-error" class="payment-success-state" hidden>
+                <div class="payment-success-icon payment-success-icon-bad">
+                    <i class="fas fa-wifi"></i>
+                </div>
+                <p class="payment-success-label">CONNECTION PROBLEM</p>
+                <h1>We Couldn't Check Your Payment.</h1>
+                <p class="payment-success-text">
+                    Something went wrong while checking your payment status.
+                    Please check your internet connection and try again.
+                    If you were charged, please don't pay again.
+                </p>
+                <div class="payment-success-actions">
+                    <button type="button" id="ps-retry" class="payment-success-btn">Try Again</button>
+                    <a href="contact-us.html" class="payment-success-btn-outline">Contact Us</a>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="experience-page-footer">
+
+    <a href="index.html" class="back-home">
+        Back to Lovebirdslovemore
+    </a>
+
+    <p>&copy; 2026 Lovebirdslovemore. All rights reserved.</p>
+
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/payment-success.js" defer></script>
+
+</body>
+</html>

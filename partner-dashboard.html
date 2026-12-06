@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Partner Dashboard | Lovebirdslovemore</title>
+
+    <link rel="stylesheet" href="partner-dashboard.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="pd-sidebar" id="pd-sidebar">
+
+        <div class="pd-brand">
+
+            <img src="lovebirds_no_background.png"
+                alt="Lovebirdslovemore">
+
+            <div>
+                <h2>LOVEBIRDSLOVEMORE</h2>
+                <span>PARTNER PORTAL</span>
+            </div>
+
+        </div>
+
+
+        <div class="pd-sidebar-label">
+            WORKSPACE
+        </div>
+
+
+        <nav class="pd-navigation">
+
+            <a href="#overview" class="pd-nav-link active">
+                <i class="fa-solid fa-border-all"></i>
+                Overview
+            </a>
+
+            <a href="#referrals" class="pd-nav-link">
+                <i class="fa-solid fa-link"></i>
+                My Referrals
+            </a>
+
+            <a href="#performance" class="pd-nav-link">
+                <i class="fa-solid fa-chart-line"></i>
+                Performance
+            </a>
+
+            <a href="#transactions" class="pd-nav-link">
+                <i class="fa-solid fa-receipt"></i>
+                Transactions
+            </a>
+
+            <a href="#withdrawals" class="pd-nav-link">
+                <i class="fa-solid fa-wallet"></i>
+                Withdrawals
+            </a>
+
+        </nav>
+
+
+        <div class="pd-sidebar-bottom">
+
+            <div class="pd-support-wrap">
+
+    <button
+        type="button"
+        class="pd-sidebar-support"
+        id="pd-help-button"
+        aria-expanded="false"
+        aria-controls="pd-help-menu"
+    >
+
+        <i class="fa-solid fa-headset"></i>
+
+        <div>
+            <strong>Need assistance?</strong>
+            <span>We're here to help.</span>
+        </div>
+
+        <i class="fa-solid fa-chevron-down pd-help-chevron"></i>
+
+    </button>
+
+
+    <div class="pd-help-menu" id="pd-help-menu" hidden>
+
+        <div class="pd-help-heading">
+            <strong>How can we help?</strong>
+            <span>Choose your preferred support channel.</span>
+        </div>
+
+        <a
+            href="https://wa.me/2349044572365?text=Hello%20Lovebirdslovemore%2C%20I%27m%20a%20referral%20partner%20and%20I%20need%20assistance%20with%20my%20dashboard."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pd-help-option"
+        >
+            <span class="pd-help-icon whatsapp">
+                <i class="fa-brands fa-whatsapp"></i>
+            </span>
+
+            <span>
+                <strong>WhatsApp Support</strong>
+                <small>Chat with our support team</small>
+            </span>
+
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        </a>
+
+
+        <a
+            href="mailto:lovebirdslovemore@gmail.com?subject=Referral%20Partner%20Support"
+            class="pd-help-option"
+        >
+            <span class="pd-help-icon email">
+                <i class="fa-regular fa-envelope"></i>
+            </span>
+
+            <span>
+                <strong>Email Support</strong>
+                <small>Send us an email</small>
+            </span>
+
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        </a>
+
+    </div>
+
+</div>
+
+
+            <button class="pd-logout" id="pd-logout">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+
+                Sign Out
+
+            </button>
+
+
+            <p class="pd-sidebar-copyright">
+                © 2026 Lovebirdslovemore
+            </p>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="pd-main">
+
+
+        <!-- TOP BAR -->
+
+        <header class="pd-topbar">
+
+            <button class="pd-menu-button"
+                id="pd-menu-button"
+                aria-label="Open navigation">
+
+                <i class="fa-solid fa-bars"></i>
+
+            </button>
+
+
+            <div class="pd-breadcrumb">
+
+                <span>Partner Portal</span>
+
+                <i class="fa-solid fa-chevron-right"></i>
+
+                <strong>Overview</strong>
+
+            </div>
+
+
+            <div class="pd-topbar-right">
+
+                <div class="pd-account-status">
+
+                    <span class="pd-status-dot"></span>
+
+                    ACTIVE
+
+                </div>
+
+
+                <div class="pd-topbar-profile">
+
+                    <img
+                        src="https://placehold.co/100x100?text=LB"
+                        id="pd-topbar-avatar"
+                        alt="Partner profile">
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD CONTENT -->
+
+        <div class="pd-content" id="overview">
+
+
+            <!-- WELCOME -->
+
+            <section class="pd-welcome">
+
+                <div>
+
+                    <span class="pd-eyebrow">
+                        PARTNER DASHBOARD
+                    </span>
+
+                    <h1>
+                        Welcome back,
+                        <span id="pd-partner-name">Partner</span>.
+                    </h1>
+
+                    <p>
+                        Here's an overview of your referral activity
+                        and earnings with Lovebirdslovemore.
+                    </p>
+
+                </div>
+
+
+                <div class="pd-welcome-status">
+
+                    <span class="pd-status-dot"></span>
+
+                    <span>PARTNER ACCOUNT ACTIVE</span>
+
+                </div>
+
+            </section>
+
+<!-- PARTNER BONUS ANNOUNCEMENTS -->
+<section
+    class="pd-bonus-announcements"
+    id="pd-bonus-announcements"
+    style="display: none;"
+></section>
+            <!-- BALANCE CARD -->
+
+            <section class="pd-balance-card">
+
+                <div class="pd-balance-top">
+
+                    <div>
+
+                        <span class="pd-balance-label">
+                            AVAILABLE BALANCE
+                        </span>
+
+                        <h2 id="pd-available-balance">
+                            ₦0.00
+                        </h2>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        class="pd-balance-toggle"
+                        id="pd-balance-toggle"
+                        aria-label="Hide balance">
+
+                        <i class="fa-solid fa-eye"></i>
+
+                    </button>
+
+                </div>
+
+
+                <div class="pd-balance-divider"></div>
+
+
+                <div class="pd-balance-bottom">
+
+                    <div>
+
+                        <span>Pending Commissions</span>
+
+                        <strong id="pd-pending-commissions">
+                            ₦0.00
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>Total Withdrawn</span>
+
+                        <strong id="pd-total-withdrawn">
+                            ₦0.00
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>Total Earnings</span>
+
+                        <strong id="pd-total-earned">
+                            ₦0.00
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- QUICK STATISTICS -->
+
+            <section class="pd-stat-grid">
+
+                <article class="pd-stat-card">
+
+                    <div class="pd-stat-icon">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+
+                    <span>Total Referrals</span>
+
+                    <strong id="pd-total-referrals">0</strong>
+
+                    <small>Customers referred</small>
+
+                </article>
+
+
+                <article class="pd-stat-card">
+
+                    <div class="pd-stat-icon">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                    </div>
+
+                    <span>Successful Conversions</span>
+
+                    <strong id="pd-successful-conversions">0</strong>
+
+                    <small>Qualified commissions</small>
+
+                </article>
+
+
+                <article class="pd-stat-card">
+
+                    <div class="pd-stat-icon">
+                        <i class="fa-solid fa-mouse-pointer"></i>
+                    </div>
+
+                    <span>Total Link Clicks</span>
+
+                    <strong id="pd-total-clicks">0</strong>
+
+                    <small>Tracked referral clicks</small>
+
+                </article>
+
+
+                <article class="pd-stat-card">
+
+                    <div class="pd-stat-icon">
+                        <i class="fa-solid fa-percent"></i>
+                    </div>
+
+                    <span>Conversion Rate</span>
+
+                    <strong id="pd-conversion-rate">0%</strong>
+
+                    <small>Clicks to conversions</small>
+
+                </article>
+
+            </section>
+
+
+            <!-- REFERRAL SECTION -->
+
+            <section class="pd-section" id="referrals">
+
+                <div class="pd-section-heading">
+
+                    <div>
+
+                        <span class="pd-eyebrow">
+                            GROW YOUR EARNINGS
+                        </span>
+
+                        <h2>Your Referral Details</h2>
+
+                        <p>
+                            Share your unique referral link and earn
+                            commissions on qualifying purchases.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="pd-referral-card">
+
+                    <div class="pd-referral-code-area">
+
+                        <span>YOUR REFERRAL CODE</span>
+
+                        <div class="pd-copy-row">
+
+                            <strong id="pd-referral-code">
+                                Loading...
+                            </strong>
+
+                            <button id="pd-copy-code">
+
+                                <i class="fa-regular fa-copy"></i>
+
+                                Copy Code
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="pd-referral-link-area">
+
+                        <span>YOUR PERSONAL REFERRAL LINK</span>
+
+                        <div class="pd-copy-row">
+
+                            <input
+                                type="text"
+                                id="pd-referral-link"
+                                readonly>
+
+                            <button id="pd-copy-link">
+
+                                <i class="fa-regular fa-copy"></i>
+
+                                Copy Link
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="pd-referral-share">
+
+                        <span>Share your link</span>
+
+                        <button id="pd-share-whatsapp">
+
+                            <i class="fa-brands fa-whatsapp"></i>
+
+                            Share on WhatsApp
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- PERFORMANCE -->
+
+            <section class="pd-section" id="performance">
+
+                <div class="pd-section-heading">
+
+                    <div>
+
+                        <span class="pd-eyebrow">
+                            PERFORMANCE INSIGHTS
+                        </span>
+
+                        <h2>Your Referral Performance</h2>
+
+                        <p>
+                            Monitor how your referral network is growing.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="pd-performance-grid">
+
+                    <div class="pd-performance-card">
+
+                        <span>Clicks Today</span>
+
+                        <strong id="pd-clicks-today">0</strong>
+
+                    </div>
+
+
+                    <div class="pd-performance-card">
+
+                        <span>Last 7 Days</span>
+
+                        <strong id="pd-clicks-week">0</strong>
+
+                    </div>
+
+
+                    <div class="pd-performance-card">
+
+                        <span>Last 30 Days</span>
+
+                        <strong id="pd-clicks-month">0</strong>
+
+                    </div>
+
+
+                    <div class="pd-performance-card">
+
+                        <span>Commission Rate</span>
+
+                        <strong id="pd-commission-rate">15%</strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- TRANSACTIONS -->
+
+            <section class="pd-section" id="transactions">
+
+                <div class="pd-section-heading">
+
+                    <div>
+
+                        <span class="pd-eyebrow">
+                            FINANCIAL ACTIVITY
+                        </span>
+
+                        <h2>Recent Transactions</h2>
+
+                        <p>
+                            Keep track of your commissions and withdrawals.
+                        </p>
+
+                    </div>
+
+                    <button class="pd-refresh-button"
+                        id="pd-refresh-transactions">
+
+                        <i class="fa-solid fa-rotate"></i>
+
+                        Refresh
+
+                    </button>
+
+                </div>
+
+
+                <div class="pd-table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>TRANSACTION</th>
+
+                                <th>DATE</th>
+
+                                <th>TYPE</th>
+
+                                <th>STATUS</th>
+
+                                <th>AMOUNT</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="pd-transaction-list">
+
+                            <tr>
+
+                                <td colspan="5">
+                                    Loading transactions...
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <button class="pd-load-more"
+                    id="pd-load-more">
+
+                    Load More Transactions
+
+                </button>
+
+            </section>
+
+
+            <!-- WITHDRAWALS -->
+
+            <section class="pd-section" id="withdrawals">
+
+                <div class="pd-section-heading">
+
+                    <div>
+
+                        <span class="pd-eyebrow">
+                            YOUR EARNINGS
+                        </span>
+
+                        <h2>Request a Withdrawal</h2>
+
+                        <p>
+                            Request payment of your available commissions.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="pd-withdrawal-card">
+
+                    <div class="pd-withdrawal-info">
+
+                        <i class="fa-solid fa-building-columns"></i>
+
+                        <div>
+
+                            <strong>Minimum Withdrawal: ₦5,000</strong>
+
+                            <p>
+                                Withdrawal requests are subject to
+                                account and payment verification.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <form id="pd-withdrawal-form">
+
+                        <label for="pd-withdrawal-amount">
+                            Withdrawal Amount (₦)
+                        </label>
+
+
+                        <input
+                            type="number"
+                            id="pd-withdrawal-amount"
+                            min="5000"
+                            step="0.01"
+                            placeholder="Enter amount"
+                            required>
+
+
+                        <button type="submit"
+                            id="pd-withdrawal-submit">
+
+                            Request Withdrawal
+
+                            <i class="fa-solid fa-arrow-right"></i>
+
+                        </button>
+
+
+                        <p id="pd-withdrawal-message"
+                            role="status"
+                            aria-live="polite">
+                        </p>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+
+            <!-- PROFILE -->
+
+            <section class="pd-section" id="profile">
+
+                <div class="pd-section-heading">
+
+                    <div>
+
+                        <span class="pd-eyebrow">
+                            ACCOUNT MANAGEMENT
+                        </span>
+
+                        <h2>Your Partner Profile</h2>
+
+                        <p>
+                            Manage your profile image and view your
+                            partner account information.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="pd-profile-card">
+
+                    <div class="pd-avatar-area">
+
+                        <div class="pd-avatar-wrapper">
+
+                            <img
+                                src="https://placehold.co/150x150?text=LB"
+                                id="pd-profile-avatar"
+                                alt="Partner profile picture">
+
+                            <label for="pd-avatar-input"
+                                class="pd-avatar-upload">
+
+                                <i class="fa-solid fa-camera"></i>
+
+                            </label>
+
+                        </div>
+
+
+                        <input
+                            type="file"
+                            id="pd-avatar-input"
+                            accept="image/png,image/jpeg,image/webp"
+                            hidden>
+
+
+                        <div>
+
+                            <strong id="pd-profile-name">
+                                Partner Name
+                            </strong>
+
+                            <span class="pd-active-label">
+                                <span class="pd-status-dot"></span>
+                                ACTIVE PARTNER
+                            </span>
+
+                            <small>
+                                JPG, PNG or WEBP. Maximum 2MB.
+                            </small>
+
+                            <p id="pd-avatar-message"></p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="pd-profile-details">
+
+                        <div>
+
+                            <span>Partner ID</span>
+
+                            <strong id="pd-profile-id">—</strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>Commission Rate</span>
+
+                            <strong id="pd-profile-commission">15%</strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>Account Status</span>
+
+                            <strong class="pd-active-text">
+                                ACTIVE
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+
+            <footer class="pd-footer">
+
+                <p>
+                    © 2026 Lovebirdslovemore.
+                    Where love finds its voice.
+                </p>
+
+                <span>PREMIUM PARTNER EXPERIENCE</span>
+
+            </footer>
+
+
+        </div>
+
+    </main>
+
+
+    <!-- LOADING OVERLAY -->
+
+    <div class="pd-loading-overlay" id="pd-loading">
+
+        <div class="pd-loader"></div>
+
+        <p>Preparing your partner dashboard...</p>
+
+    </div>
+
+
+    <!-- TOAST -->
+
+    <div class="pd-toast" id="pd-toast"></div>
+
+
+    <!-- SUPABASE -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="partner-dashboard.js"></script>
+
+</body>
+
+</html>

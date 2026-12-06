@@ -1,0 +1,206 @@
+// ======================================
+// ======================================
+// MOBILE NAVIGATION
+// ======================================
+
+const menuToggle = document.querySelector('.menu-toggle');
+const navLinks = document.querySelector('.nav-links');
+
+if (menuToggle && navLinks) {
+    
+    // OPEN AND CLOSE MOBILE NAVIGATION
+    menuToggle.addEventListener('click', function() {
+        
+        const isOpen = navLinks.classList.toggle('active');
+        
+        menuToggle.setAttribute('aria-expanded', isOpen);
+        
+        const icon = menuToggle.querySelector('i');
+        
+        if (icon) {
+            icon.classList.toggle('fa-bars', !isOpen);
+            icon.classList.toggle('fa-xmark', isOpen);
+        }
+        
+    });
+    
+    
+    // SERVICES DROPDOWN
+    const dropdown = navLinks.querySelector('.dropdown');
+    const dropdownToggle = navLinks.querySelector('.dropdown-toggle');
+    
+    if (dropdown && dropdownToggle) {
+        
+        dropdownToggle.addEventListener('click', function() {
+            
+            const isOpen = dropdown.classList.toggle('dropdown-open');
+            
+            dropdownToggle.setAttribute('aria-expanded', isOpen);
+            
+        });
+        
+    }
+    
+    
+    // CLOSE NAVIGATION WHEN A LINK IS CLICKED
+    navLinks.querySelectorAll('a').forEach(function(link) {
+        
+        link.addEventListener('click', function() {
+            
+            navLinks.classList.remove('active');
+            
+            menuToggle.setAttribute('aria-expanded', 'false');
+            
+            const icon = menuToggle.querySelector('i');
+            
+            if (icon) {
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            }
+            
+            // CLOSE SERVICES DROPDOWN
+            if (dropdown && dropdownToggle) {
+                dropdown.classList.remove('dropdown-open');
+                dropdownToggle.setAttribute('aria-expanded', 'false');
+            }
+            
+        });
+        
+    });
+    
+    
+    // CLOSE NAVIGATION WHEN CLICKING OUTSIDE
+    document.addEventListener('click', function(event) {
+        
+        if (
+            !menuToggle.contains(event.target) &&
+            !navLinks.contains(event.target)
+        ) {
+            
+            navLinks.classList.remove('active');
+            
+            menuToggle.setAttribute('aria-expanded', 'false');
+            
+            const icon = menuToggle.querySelector('i');
+            
+            if (icon) {
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            }
+            
+            if (dropdown && dropdownToggle) {
+                dropdown.classList.remove('dropdown-open');
+                dropdownToggle.setAttribute('aria-expanded', 'false');
+            }
+            
+        }
+        
+    });
+    
+}
+// ======================================
+// SCROLL REVEAL ANIMATIONS
+
+window.observeRevealElements = function(root) {
+    
+    const container = root || document;
+    
+    const revealElements = container.querySelectorAll(
+        ".reveal:not(.active)"
+    );
+    
+    if ("IntersectionObserver" in window) {
+        
+        const revealObserver = new IntersectionObserver(
+            function(entries, observer) {
+                
+                entries.forEach(function(entry) {
+                    
+                    if (entry.isIntersecting) {
+                        
+                        entry.target.classList.add("active");
+                        
+                        observer.unobserve(entry.target);
+                        
+                    }
+                    
+                });
+                
+            },
+            {
+                threshold: 0,
+                rootMargin: "0px 0px -40px 0px"
+            }
+        );
+        
+        revealElements.forEach(function(element) {
+            revealObserver.observe(element);
+        });
+        
+    } else {
+        
+        revealElements.forEach(function(element) {
+            element.classList.add("active");
+        });
+        
+    }
+    
+};
+
+window.observeRevealElements();
+// ======================================
+// GLOBAL CART COUNT
+// ======================================
+
+function updateCartCount() {
+
+    let cart = [];
+
+    try {
+        cart = JSON.parse(localStorage.getItem("lovebirdCart")) || [];
+    } catch (error) {
+        cart = [];
+    }
+
+    const cartCountElements = document.querySelectorAll("#cart-count");
+
+    cartCountElements.forEach(function(element) {
+        element.textContent = cart.length;
+    });
+
+}
+
+// Update cart count whenever a page loads
+updateCartCount();
+// ======================================
+// XENA'S EVENT WORLD REDIRECTION
+// ======================================
+
+const xenaAcceptance = document.querySelector('#xena-policy-acceptance');
+const xenaWhatsAppButton = document.querySelector('#xena-whatsapp-button');
+
+if (xenaAcceptance && xenaWhatsAppButton) {
+    
+    xenaAcceptance.addEventListener('change', function() {
+        xenaWhatsAppButton.disabled = !this.checked;
+    });
+    
+    xenaWhatsAppButton.addEventListener('click', function() {
+        
+        if (!xenaAcceptance.checked) {
+            return;
+        }
+        
+        const message = encodeURIComponent(
+            "Hello Xena's Event World! I was referred to you by Lovebirdslovemore, and I'd like to enquire about your event services. Please kindly share your available options and details. Thank you!"
+        );
+        
+        window.open(
+            `https://wa.me/2348141303507?text=${message}`,
+            '_blank',
+            'noopener,noreferrer'
+        );
+        
+    });
+    
+}

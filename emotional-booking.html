@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Book Your Session | Lovebirdslovemore</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<script src="js/emotional-booking.js" defer></script>
+<script src="js/main.js" defer></script>
+</head>
+
+<body class="emotional-booking-page">
+<!-- HEADER -->
+<header>
+    <nav>
+
+        <!-- LOGO -->
+        <a href="index.html" class="logo">
+            <img src="lovebirds_no_background.png" alt="Lovebirdslovemore">
+        </a>
+
+        <!-- MOBILE MENU BUTTON -->
+        <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <!-- NAVIGATION LINKS -->
+        <ul class="nav-links">
+
+            <li>
+                <a href="index.html#home">Home</a>
+            </li>
+
+            <!-- SERVICES DROPDOWN -->
+            <li class="dropdown">
+
+                <button
+                    type="button"
+                    class="dropdown-toggle"
+                    aria-expanded="false"
+                    aria-controls="services-submenu"
+                >
+                    Our Services
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+
+                <ul class="dropdown-menu" id="services-submenu">
+
+                    <li>
+                        <a href="emotional-support.html">Emotional Support</a>
+                    </li>
+
+                    <li>
+                        <a href="love-experiences.html">Love Experiences</a>
+                    </li>
+
+                    <li>
+                        <a href="xenas-event-world.html">Surprise Deliveries</a>
+                    </li>
+
+                </ul>
+            </li>
+
+            <li>
+                <a href="our-story.html">Our Story</a>
+            </li>
+
+            <li>
+                <a href="contact-us.html#faqs">FAQs</a>
+            </li>
+
+            <li>
+                <a href="contact-us.html">Contact Us</a>
+            </li>
+            <li>
+    <a href="partner-register.html">
+        Referral Partners
+    </a>
+</li>
+
+            <li>
+                <a href="refund-request.html">Request a Refund</a>
+            </li>
+
+            <li>
+                <a href="experience-cart.html">
+                    <i class="fas fa-shopping-bag"></i>
+                    Cart <span id="cart-count">0</span>
+                </a>
+            </li>
+
+        </ul>
+
+    </nav>
+</header>
+    <main class="emotional-booking-main">
+
+        <!-- BOOKING HERO -->
+
+        <section class="booking-hero reveal">
+
+            <div class="booking-hero-content">
+
+                <p class="hero-eyebrow">YOUR NEXT STEP</p>
+
+                <h1>Let's Make Time for You.</h1>
+
+                <p>
+                    You're taking a meaningful step towards
+                    a more intentional conversation.
+                    Let's get your session arranged.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- BOOKING FORM -->
+
+        <section class="booking-form-section reveal">
+
+            <div class="booking-section-heading">
+
+                <p class="hero-eyebrow">SESSION BOOKING</p>
+
+                <h2>Let's Get You Booked.</h2>
+
+                <p>
+                    Provide your details and select a convenient
+                    appointment time to continue.
+                </p>
+
+            </div>
+
+
+            <div class="booking-layout reveal">
+
+
+                <!-- SELECTED PACKAGE -->
+
+                <div class="booking-package-summary">
+
+                    <p class="hero-eyebrow">YOUR SELECTED OPTION</p>
+
+                    <h3 id="selected-package-name">
+                        Loading Package...
+                    </h3>
+
+                    <p id="selected-package-description">
+                        Your selected support option will appear here.
+                    </p>
+
+                    <div class="booking-package-price">
+
+                        <span>Package Price</span>
+
+                        <strong id="selected-package-price">
+                            --
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CUSTOMER DETAILS -->
+
+                <div class="booking-customer-details">
+
+                    <h3>Your Information</h3>
+
+                    <p>
+                        Please provide accurate contact information
+                        so we can communicate with you about your booking.
+                    </p>
+
+
+                    <div class="booking-input-group">
+
+                        <label for="customer-name">
+                            Full Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="customer-name"
+                            name="customer_name"
+                            placeholder="Enter your full name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="booking-input-group">
+
+                        <label for="customer-email">
+                            Email Address
+                        </label>
+
+                        <input
+                            type="email"
+                            id="customer-email"
+                            name="customer_email"
+                            placeholder="Enter your email address"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="booking-input-group">
+
+                        <label for="customer-phone">
+                            Phone Number
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="customer-phone"
+                            name="customer_phone"
+                            placeholder="Enter your phone number"
+                            required
+                        >
+
+                    </div>
+
+
+                </div>
+<!-- OTHER BOOKING INTENTION -->
+<div class="booking-intention reveal">
+    <h3>Intention for Booking</h3>
+
+    <p>
+        What would you like us to know
+        about your reason for booking or what you hope
+        to achieve from this session?
+    </p>
+
+    <textarea
+        id="booking-intention"
+        name="booking_intention"
+        rows="5"
+        placeholder="Tell us your intention for booking..."
+        required
+    ></textarea>
+</div>
+</div>
+
+                <!-- APPOINTMENT SELECTION -->
+
+                <div class="booking-appointment-selection reveal">
+                    <h3>Choose Your Appointment</h3>
+
+<p>
+    Select an available date and time
+    that works best for you.
+</p>
+<!-- APPOINTMENT CALENDAR -->
+
+<div class="appointment-calendar">
+
+    <div class="calendar-header">
+
+        <button type="button" id="previous-month" aria-label="Previous month">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <h4 id="calendar-month">Loading Calendar...</h4>
+
+        <button type="button" id="next-month" aria-label="Next month">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+
+    </div>
+
+
+    <div class="calendar-weekdays">
+
+        <span>Sun</span>
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span>Sat</span>
+
+    </div>
+
+
+    <div class="calendar-days" id="calendar-days">
+
+        <!-- JAVASCRIPT WILL GENERATE CALENDAR DATES HERE -->
+
+    </div>
+
+
+    <p class="calendar-note">
+        Select a date to explore appointment times.
+    </p>
+
+</div>
+
+
+<!-- APPOINTMENT TIME SELECTION -->
+
+<div class="appointment-time-selection">
+
+    <h4>Available Times</h4>
+
+    <p id="selected-date-message">
+        Select a date to view appointment times.
+    </p>
+
+    <div id="available-time-slots">
+
+        <!-- APPOINTMENT TIMES WILL APPEAR HERE -->
+
+    </div>
+
+</div>
+
+
+                </div>
+
+
+                <!-- PROMOTIONAL EMAIL CONSENT -->
+
+                <div class="booking-marketing-consent">
+
+                    <input
+                        type="checkbox"
+                        id="marketing-consent"
+                        name="marketing_consent"
+                        value="yes"
+                    >
+
+                    <label for="marketing-consent">
+
+                        Yes, I'd love to receive promotional emails,
+                        special offers and updates about new experiences
+                        from Lovebirdslovemore.
+
+                    </label>
+
+                </div>
+
+
+                <!-- REVIEW BUTTON -->
+
+                <div class="booking-form-action">
+
+                    <button type="button" id="review-booking">
+
+                        Review Booking
+
+                        <i class="fas fa-arrow-right"></i>
+
+                    </button>
+
+                    <p>
+                        You will have an opportunity to review
+                        your booking before making payment.
+                    </p>
+
+                </div>
+
+
+            </div>
+<!-- BOOKING REVIEW -->
+<div class="booking-review-panel" id="booking-review-panel" hidden>
+
+    <div class="booking-review-heading">
+        <p class="hero-eyebrow">ALMOST THERE</p>
+        <h3>Review Your Booking</h3>
+        <p>Please check your information carefully before proceeding to payment.</p>
+    </div>
+
+    <div class="booking-review-details">
+
+        <div class="review-detail">
+            <span>Selected Package</span>
+            <strong id="review-package">--</strong>
+        </div>
+
+        <div class="review-detail">
+            <span>Package Price</span>
+            <strong id="review-price">--</strong>
+        </div>
+
+        <div class="review-detail">
+            <span>Full Name</span>
+            <strong id="review-name">--</strong>
+        </div>
+
+        <div class="review-detail">
+            <span>Email Address</span>
+            <strong id="review-email">--</strong>
+        </div>
+
+        <div class="review-detail">
+            <span>Phone Number</span>
+            <strong id="review-phone">--</strong>
+        </div>
+
+        <div class="review-detail">
+            <span>Appointment Date</span>
+            <strong id="review-date">--</strong>
+        </div>
+
+        <div class="review-detail">
+            <span>Appointment Time</span>
+            <strong id="review-time">--</strong>
+        </div>
+
+        <div class="review-detail review-intention-detail">
+            <span>Other Intention for Booking</span>
+            <p id="review-intention">Not provided</p>
+        </div>
+
+    </div>
+
+    <div class="booking-review-actions">
+
+        <button type="button" id="edit-booking">
+            <i class="fas fa-arrow-left"></i>
+            Edit Information
+        </button>
+
+        <button type="button" id="proceed-to-payment">
+            Proceed to Payment
+            <i class="fas fa-arrow-right"></i>
+        </button>
+
+    </div>
+
+    <p class="booking-review-note">
+        Your appointment is not confirmed until payment has been successfully verified.
+    </p>
+
+</div>
+        </section>
+
+    </main>
+
+
+    <footer class="article-footer">
+
+        <a href="index.html">
+            Back to Lovebirdslovemore
+        </a>
+
+        <p>
+            &copy; 2026 Lovebirdslovemore. All rights reserved.
+        </p>
+
+    </footer>
+
+
+
+</body>
+
+</html>

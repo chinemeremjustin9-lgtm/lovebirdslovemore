@@ -1,0 +1,308 @@
+/* =====================================================
+   LOVEBIRDSLOVEMORE
+   PARTNER EMAIL VERIFICATION
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+
+    font-family: Arial, sans-serif;
+
+    background: #0b1730;
+
+    color: #ffffff;
+
+    min-height: 100vh;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 25px;
+
+}
+
+
+/* CONTAINER */
+
+.verification-container {
+
+    width: 100%;
+
+    max-width: 480px;
+
+}
+
+
+/* CARD */
+
+.verification-card {
+
+    background: #14294b;
+
+    border: 1px solid rgba(216, 173, 80, 0.3);
+
+    border-radius: 20px;
+
+    padding: 40px 28px;
+
+    text-align: center;
+
+    box-shadow: 0 15px 45px rgba(0,0,0,0.3);
+
+}
+
+
+/* BRAND */
+
+.brand-mark {
+
+    width: 65px;
+
+    height: 65px;
+
+    background: #d8ad50;
+
+    color: #0b1730;
+
+    border-radius: 50%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    margin: 0 auto 25px;
+
+    font-size: 27px;
+
+}
+
+
+/* STATUS ICON */
+
+.status-icon {
+
+    font-size: 45px;
+
+    color: #d8ad50;
+
+    margin-bottom: 22px;
+
+}
+
+
+/* HEADING */
+
+h1 {
+
+    font-size: 25px;
+
+    margin-bottom: 15px;
+
+    line-height: 1.4;
+
+    color: #f1d58b;
+
+}
+
+
+/* MESSAGE */
+
+#verification-message {
+
+    font-size: 15px;
+
+    line-height: 1.8;
+
+    color: #dce4f1;
+
+}
+
+
+/* DETAILS */
+
+.verification-details {
+
+    margin-top: 28px;
+
+    padding: 20px;
+
+    background: rgba(11, 23, 48, 0.65);
+
+    border-radius: 12px;
+
+    text-align: left;
+
+}
+
+
+.detail-row {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 12px;
+
+    margin-bottom: 16px;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+    color: #ffffff;
+
+}
+
+
+.detail-row:last-child {
+
+    margin-bottom: 0;
+
+}
+
+
+.detail-row i {
+
+    color: #d8ad50;
+
+    margin-top: 3px;
+
+}
+
+
+/* BUTTONS */
+
+.primary-button,
+.secondary-button {
+
+    display: block;
+
+    width: 100%;
+
+    padding: 15px;
+
+    border-radius: 9px;
+
+    text-decoration: none;
+
+    font-weight: bold;
+
+    margin-top: 25px;
+
+    transition: 0.3s;
+
+}
+
+
+.primary-button {
+
+    background: #d8ad50;
+
+    color: #0b1730;
+
+}
+
+
+.primary-button:hover {
+
+    background: #f1d58b;
+
+}
+
+
+.primary-button i {
+
+    margin-left: 8px;
+
+}
+
+
+.secondary-button {
+
+    border: 1px solid #d8ad50;
+
+    color: #f1d58b;
+
+}
+
+
+.secondary-button:hover {
+
+    background: rgba(216, 173, 80, 0.1);
+
+}
+
+
+/* FOOTER */
+
+.brand-footer {
+
+    margin-top: 40px;
+
+    padding-top: 20px;
+
+    border-top: 1px solid rgba(255,255,255,0.1);
+
+}
+
+
+.brand-footer p {
+
+    color: #d8ad50;
+
+    font-weight: bold;
+
+    letter-spacing: 2px;
+
+    font-size: 13px;
+
+}
+
+
+.brand-footer span {
+
+    display: block;
+
+    margin-top: 8px;
+
+    color: #aebbd0;
+
+    font-size: 12px;
+
+}
+
+
+/* UTILITIES */
+
+.hidden {
+
+    display: none !important;
+
+}
+
+
+@media (max-width: 400px) {
+
+    .verification-card {
+
+        padding: 35px 20px;
+
+    }
+
+    h1 {
+
+        font-size: 22px;
+
+    }
+
+}
