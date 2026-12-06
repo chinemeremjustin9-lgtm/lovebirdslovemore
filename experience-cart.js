@@ -397,11 +397,12 @@ if (checkoutForm) {
                     },
                     body: JSON.stringify({
                         customer_name: customerName,
-                        customer_email: customerEmail,
-                        customer_phone: customerPhone,
-                        policy_accepted: policyAcceptance.checked,
-                        marketing_consent: marketingConsent ? marketingConsent.checked : false,
-                        items: cart.map(buildCheckoutItem)
+    customer_email: customerEmail,
+    customer_phone: customerPhone,
+    referral_code: localStorage.getItem("lovebirdReferralCode") || "",
+    policy_accepted: policyAcceptance.checked,
+    marketing_consent: marketingConsent ? marketingConsent.checked : false,
+    items: cart.map(buildCheckoutItem)
                     })
                 }
             );
@@ -439,44 +440,3 @@ if (checkoutForm) {
 // INITIALISE CART
 displayCart();
 
-(function () {
-  const params = new URLSearchParams(window.location.search);
-  const referralCode = params.get("ref");
-
-  if (referralCode && /^LB[A-Z0-9]{8}$/i.test(referralCode)) {
-    localStorage.setItem(
-      "lovebirdReferralCode",
-      referralCode.toUpperCase()
-    );
-  }
-})();
-
-(function () {
-  const code = localStorage.getItem("lovebirdReferralCode");
-
-  if (!code) return;
-
-  const trackingKey = "lovebirdTracked_" + code;
-
-  if (sessionStorage.getItem(trackingKey)) return;
-
-  fetch("https://mqikyjkuomgmedryzpay.supabase.co/rest/v1/rpc/record_referral_click", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": "sb_publishable_x3kV_QEE3pE6XNy94FMdVA_NdvvvbsW",
-      "Authorization": "Bearer sb_publishable_x3kV_QEE3pE6XNy94FMdVA_NdvvvbsW"
-    },
-    body: JSON.stringify({
-      p_referral_code: code,
-      p_landing_path: window.location.pathname
-    })
-  })
-  .then(response => response.json())
-  .then(result => {
-    if (result.success) {
-      sessionStorage.setItem(trackingKey, "true");
-    }
-  })
-  .catch(error => console.error("Referral tracking error:", error));
-})();
