@@ -259,23 +259,43 @@ async function loadPerformanceData() {
 // LOAD CLICK STATISTICS
 // =========================================================
 
+let dashboardClicks = 0;
+let dashboardConversions = 0;
+
+function updateConversionRate() {
+    const rate = dashboardClicks > 0 ?
+        (dashboardConversions / dashboardClicks) * 100 :
+        0;
+    
+    document.getElementById("pd-conversion-rate").textContent =
+        rate.toFixed(1).replace(/\.0$/, "") + "%";
+}
+
 async function loadClickStatistics() {
-
+    
     const { data, error } =
-        await partnerDashboardClient.rpc(
-            "referral_get_my_click_statistics"
-        );
-
+    await partnerDashboardClient.rpc(
+        "referral_get_my_click_statistics"
+    );
+    
     if (error) {
         throw error;
     }
-
-    document.getElementById(
-        "pd-clicks-month"
-    ).textContent = formatNumber(
-        data.last_30_days
+    
+    const monthElement = document.getElementById("pd-clicks-month");
+    
+    if (monthElement) {
+        monthElement.textContent = formatNumber(data.last_30_days);
+    }
+    
+    dashboardClicks = Number(
+        data.total_clicks ?? data.total ?? data.all_time ?? 0
     );
-
+    
+    document.getElementById("pd-total-clicks").textContent =
+        formatNumber(dashboardClicks);
+    
+    updateConversionRate();
 }
 // =========================================================
 // RENDER DASHBOARD
@@ -311,10 +331,14 @@ function renderDashboard(data) {
 
 
     document.getElementById(
-        "pd-successful-conversions"
-    ).textContent = formatNumber(
-        data.successful_referrals
-    );
+    "pd-successful-conversions"
+).textContent = formatNumber(
+    data.successful_referrals
+);
+
+dashboardConversions = Number(data.successful_referrals) || 0;
+
+updateConversionRate();
 
 
     document.getElementById(
