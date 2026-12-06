@@ -1,1 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Admin | Lovebirdslovemore</title>
+
+    <link rel="stylesheet" href="/admin.css">
+</head>
+
+<body>
+
+<!-- SIGN IN -->
+<section id="login-screen" class="adm-login" hidden>
+
+    <div class="adm-login-card">
+
+        <img src="../lovebirds_no_background.png" alt="Lovebirdslovemore" class="adm-login-logo">
+
+        <p class="adm-eyebrow">TEAM ACCESS</p>
+        <h1>Admin Sign In</h1>
+        <p class="adm-muted">Sign in with your Lovebirdslovemore admin account.</p>
+
+        <form id="login-form" autocomplete="on">
+
+            <label for="login-email">Email address</label>
+            <input type="email" id="login-email" autocomplete="username" required>
+
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" autocomplete="current-password" required>
+
+            <p id="login-error" class="adm-form-error" hidden></p>
+
+            <button type="submit" id="login-button" class="adm-btn adm-btn-gold adm-btn-full">Sign In</button>
+
+            <button type="button" id="forgot-button" class="adm-link-btn">Forgot your password?</button>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- CHOOSE A NEW PASSWORD (opened from the reset email) -->
+<section id="recovery-screen" class="adm-login" hidden>
+
+    <div class="adm-login-card">
+
+        <img src="../lovebirds_no_background.png" alt="Lovebirdslovemore" class="adm-login-logo">
+
+        <p class="adm-eyebrow">PASSWORD RESET</p>
+        <h1>Choose a New Password</h1>
+        <p class="adm-muted">Use at least 10 characters. Never share this password.</p>
+
+        <form id="recovery-form" autocomplete="off">
+
+            <label for="recovery-password">New password</label>
+            <input type="password" id="recovery-password" autocomplete="new-password" minlength="10" required>
+
+            <label for="recovery-password-2">Confirm new password</label>
+            <input type="password" id="recovery-password-2" autocomplete="new-password" minlength="10" required>
+
+            <p id="recovery-error" class="adm-form-error" hidden></p>
+
+            <button type="submit" id="recovery-button" class="adm-btn adm-btn-gold adm-btn-full">Save New Password</button>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- DASHBOARD -->
+<div id="app" class="adm-app" hidden>
+
+    <header class="adm-topbar">
+
+        <button type="button" id="menu-button" class="adm-icon-btn" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+
+        <div class="adm-brand">LOVEBIRDS<span>LOVEMORE</span> <em>Admin</em></div>
+
+        <div class="adm-user">
+            <span id="user-email" class="adm-user-email"></span>
+            <button type="button" id="logout-button" class="adm-btn adm-btn-light">Sign out</button>
+        </div>
+
+    </header>
+
+    <div class="adm-layout">
+
+        <nav id="sidebar" class="adm-sidebar" aria-label="Admin navigation">
+    <a href="#overview" data-route="overview">Overview</a>
+    <a href="#bookings" data-route="bookings">Bookings</a>
+    <a href="#refunds" data-route="refunds">Refunds</a>
+    <a href="#enquiries" data-route="enquiries">Enquiries</a>
+    <a href="#custom-requests" data-route="custom-requests">Custom Requests</a>
+    <a href="#referral-partners" data-route="referral-partners">Referral Partners</a>
+<a href="#partner-bonuses" data-route="partner-bonuses">
+    <i class="fas fa-gift"></i>
+    <span>Partner Bonuses</span>
+</a>
+<a href="#referral-withdrawals" data-route="referral-withdrawals">
+    <i class="fas fa-money-bill-transfer"></i>
+    <span>Withdrawals</span>
+</a>
+</nav>
+
+        <main id="view" class="adm-main"></main>
+
+    </div>
+
+</div>
+
+
+<!-- POP-UP FOR CONFIRMATIONS -->
+<div id="modal" class="adm-modal" hidden>
+    <div class="adm-modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title"></h2>
+        <p id="modal-message"></p>
+        <div id="modal-fields"></div>
+        <p id="modal-error" class="adm-form-error" hidden></p>
+        <div class="adm-modal-actions">
+            <button type="button" id="modal-cancel" class="adm-btn adm-btn-light">Cancel</button>
+            <button type="button" id="modal-confirm" class="adm-btn adm-btn-gold">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="adm-toast" role="status" hidden></div>
+
+<script src="/admin.js?v=2"></script>
+</body>
+  </html>
 
