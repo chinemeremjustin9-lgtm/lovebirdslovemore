@@ -3495,6 +3495,222 @@ function revokePartnerBonus(bonusId) {
 
 
 // ---------------------------------------------------------
+// REFERRED ORDERS (which orders came through which partner)
+// ---------------------------------------------------------
+
+let referralOrdersPartner = "all";
+
+async function renderReferralOrders() {
+
+    const view = $("view");
+
+    view.replaceChildren(
+        el("h1", { class: "adm-page-title", text: "Referred Orders" }),
+        el("p", {
+            class: "adm-page-sub",
+            text: "See which orders came through each partner's referral link."
+        }),
+        el("p", { class: "adm-muted", text: "Loading referred orders..." })
+    );
+
+    try {
+
+        const result = await rpc("admin_get_referral_orders", {
+            p_limit: 200,
+            p_offset: 0
+        });
+
+        const all = Array.isArray(result) ? result : [];
+
+        // Partner filter
+        const partnerNames = {};
+
+        all.forEach(function(item) {
+            partnerNames[item.referral_code] =
+                (item.partner_name || "Partner") + " \u00B7 " + item.referral_code;
+        });
+
+        const filter = el("select", { id: "referral-orders-filter" }, [
+            el("option", { value: "all", text: "All partners" })
+        ].concat(Object.keys(partnerNames).map(function(code) {
+            return el("option", { value: code, text: partnerNames[code] });
+        })));
+
+        filter.value = partnerNames[referralOrdersPartner]
+            ? referralOrdersPartner
+            : "all";
+
+        filter.addEventListener("change", function() {
+            referralOrdersPartner = filter.value;
+            renderReferralOrders();
+        });
+
+        const shown = filter.value === "all"
+            ? all
+            : all.filter(function(item) {
+                return item.referral_code === filter.value;
+            });
+
+        // Summary numbers
+        const paid = shown.filter(function(item) {
+            return item.payment_status === "successful";
+        });
+
+        const awaitingCompletion = paid.filter(function(item) {
+            return !item.commission_status;
+        });
+
+        const earnedTotal = shown.reduce(function(sum, item) {
+            const counts = item.commission_status === "available" ||
+                item.commission_status === "withdrawn";
+            return sum + (counts ? Number(item.commission_amount || 0) : 0);
+        }, 0);
+
+        const cards = shown.map(function(item) {
+
+            const commissionText = item.commission_status
+                ? money(item.commission_amount) + " (" + item.commission_status + ")"
+                : "Not earned yet (created when every booking in the order is completed)";
+
+            return el("article", { class: "adm-card" }, [
+
+                el("div", { class: "adm-card-head" }, [
+                    el("strong", { text: item.partner_name || "Partner" }),
+                    paymentBadge(item.payment_status)
+                ]),
+
+                el("div", { class: "adm-card-body" }, [
+
+                    el("h3", { text: money(item.total_amount) }),
+
+                    el("p", {
+                        class: "adm-line",
+                        text: "Partner email: " + (item.partner_email || "N/A")
+                    }),
+
+                    el("p", {
+                        class: "adm-line",
+                        text: "Referral code: " + item.referral_code
+                    }),
+
+                    el("p", {
+                        class: "adm-line",
+                        text: "Customer: " + (item.customer_name || "N/A") +
+                            " (" + (item.customer_email || "N/A") + ")"
+                    }),
+
+                    el("p", {
+                        class: "adm-line",
+                        text: "Order reference: " + (item.order_reference || "N/A")
+                    }),
+
+                    el("p", {
+                        class: "adm-line",
+                        text: "Bookings completed: " +
+                            Number(item.bookings_completed || 0) + " of " +
+                            Number(item.bookings_total || 0)
+                    }),
+
+                    el("p", {
+                        class: "adm-line",
+                        text: "Commission: " + commissionText
+                    }),
+
+                    el("p", {
+                        class: "adm-line",
+                        text: "Referred on: " + formatStamp(item.attributed_at)
+                    })
+
+                ])
+
+            ]);
+
+        });
+
+        view.replaceChildren(
+
+            el("h1", { class: "adm-page-title", text: "Referred Orders" }),
+
+            el("p", {
+                class: "adm-page-sub",
+                text: "See which orders came through each partner's referral link."
+            }),
+
+            el("div", { class: "adm-grid" }, [
+                statCard("Referred orders", shown.length),
+                statCard("Paid orders", paid.length),
+                statCard("Awaiting completion", awaitingCompletion.length),
+                statCard("Commission earned", money(earnedTotal))
+            ]),
+
+            el("div", { class: "adm-filters adm-filters-one" }, [
+                el("label", { text: "Filter by partner" }),
+                filter
+            ]),
+
+            ...(cards.length
+                ? cards
+                : [
+                    el("div", {
+                        class: "adm-empty",
+                        text: "No referred orders yet."
+                    })
+                ])
+
+        );
+
+    } catch (error) {
+
+        handleError(error);
+
+    }
+
+}
+
+// Adds "Referred Orders" to the side menu, next to "Referral Partners"
+function addReferralOrdersLink() {
+
+    const menu = $("sidebar");
+
+    if (!menu || menu.querySelector('a[data-route="referral-orders"]')) return;
+
+    const base = menu.querySelector('a[data-route="referral-partners"]');
+
+    if (!base) return;
+
+    const link = base.cloneNode(true);
+
+    link.setAttribute("href", "#referral-orders");
+    link.dataset.route = "referral-orders";
+    link.classList.remove("active");
+
+    const textNode = Array.from(link.childNodes).reverse().find(function(node) {
+        return node.nodeType === 3 && node.textContent.trim() !== "";
+    });
+
+    if (textNode) {
+        textNode.textContent = " Referred Orders";
+    } else {
+        const label = link.querySelector("span");
+        if (label) {
+            label.textContent = "Referred Orders";
+        } else {
+            link.textContent = "Referred Orders";
+        }
+    }
+
+    base.insertAdjacentElement("afterend", link);
+
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", addReferralOrdersLink);
+} else {
+    addReferralOrdersLink();
+}
+
+
+// ---------------------------------------------------------
 // NAVIGATION
 // ---------------------------------------------------------
 
@@ -3505,6 +3721,7 @@ const views = {
     enquiries: renderEnquiries,
     "custom-requests": renderCustomRequests,
     "referral-partners": renderReferralPartners,
+    "referral-orders": renderReferralOrders,
     "partner-bonuses": renderPartnerBonuses,
     "referral-withdrawals":
     renderReferralWithdrawals

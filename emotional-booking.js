@@ -681,6 +681,7 @@ paymentButton.addEventListener("click", async function() {
                     customer_name: customerName.value.trim(),
                     customer_email: customerEmail.value.trim(),
                     customer_phone: customerPhone.value.trim(),
+                    referral_code: localStorage.getItem("lovebirdReferralCode") || "",
                     policy_accepted: policyAccepted,
                     marketing_consent: marketingConsent ? marketingConsent.checked : false,
                     items: [{
