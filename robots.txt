@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /partner-dashboard
+Disallow: /partner-login
+Disallow: /partner-reset-password
+Disallow: /partner-verification
+Disallow: /experience-cart
+Disallow: /payment-success
+Disallow: /refund-request
+
+Sitemap: https://lovebirdslovemore.com/sitemap.xml
