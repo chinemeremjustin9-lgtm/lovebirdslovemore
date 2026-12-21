@@ -1,4 +1,4 @@
-  // LOVEBIRDSLOVEMORE ADMIN DASHBOARD
+// LOVEBIRDSLOVEMORE ADMIN DASHBOARD
 //
 // Security notes:
 //  - This page contains NO secret keys. Only the public (publishable) key.
@@ -3493,6 +3493,599 @@ function revokePartnerBonus(bonusId) {
 
 }
 
+// ---------------------------------------------------------
+// UNFOLD TICKETING
+// ---------------------------------------------------------
+
+const unfoldState = { editionId: null, status: "all", search: "", offset: 0 };
+
+function ufBadge(status) {
+
+    const kind = {
+        paid: "ok", valid: "ok", sent: "ok", open: "ok", approved: "ok",
+        checked_in: "info", refunded: "info", test: "info",
+        pending: "warn", sending: "warn", not_sent: "warn", needs_review: "warn", "not approved": "warn",
+        failed: "bad", expired: "bad", cancelled: "bad", closed: "bad"
+    }[status] || "";
+
+    return el("span", {
+        class: "adm-badge adm-badge-" + kind,
+        text: String(status || "unknown").replace(/_/g, " ")
+    });
+
+}
+
+function ufField(label, input) {
+    return el("div", {}, [el("label", { text: label }), input]);
+}
+
+function ufInput(type, value, extra) {
+
+    return el("input", Object.assign({
+        type: type,
+        value: value === null || value === undefined ? "" : String(value)
+    }, extra || {}));
+
+}
+
+const UF_DATE_STYLE = "width:100%;padding:11px 13px;font:inherit;font-size:15px;border:1px solid #d5deea;border-radius:8px;background:#fff;color:#172f50";
+
+// Launch controls: approve, open and close sales
+function ufSalesCard(edition, reload) {
+
+    function act(label, message, call, cssClass) {
+
+        return actionButton(label, function() {
+
+            openModal({
+                title: label + "?",
+                message: message,
+                confirmText: label,
+                onConfirm: call,
+                onDone: function() { toast("Done."); reload(); }
+            });
+
+        }, cssClass || "adm-btn-gold");
+
+    }
+
+    const badges = [ufBadge(edition.sales_open ? "open" : "closed")];
+
+    if (edition.is_test) {
+        badges.push(ufBadge("test"));
+    } else {
+        badges.push(ufBadge(edition.launch_approved ? "approved" : "not approved"));
+    }
+
+    const buttons = [];
+
+    if (!edition.is_test && !edition.launch_approved) {
+
+        buttons.push(act(
+            "Approve launch",
+            "Confirm that the venue, capacity, date and arrangements are final. This does not open sales yet.",
+            function() {
+                return rpc("admin_unfold_set_launch_approved", { p_edition_id: edition.id, p_approved: true });
+            }
+        ));
+
+    }
+
+    if (!edition.is_test && edition.launch_approved && !edition.sales_open) {
+
+        buttons.push(act(
+            "Withdraw approval",
+            "Sales cannot be opened again until you approve the launch again.",
+            function() {
+                return rpc("admin_unfold_set_launch_approved", { p_edition_id: edition.id, p_approved: false });
+            },
+            "adm-btn-warn"
+        ));
+
+    }
+
+    if (!edition.sales_open) {
+
+        buttons.push(act(
+            "Open ticket sales",
+            edition.is_test
+                ? "This is the TEST edition. Payments made on it are real card charges, so keep the window short."
+                : "Customers will be able to buy and pay for real tickets for this edition immediately.",
+            function() {
+                return rpc("admin_unfold_set_sales", { p_edition_id: edition.id, p_open: true });
+            }
+        ));
+
+    } else {
+
+        buttons.push(act(
+            "Close ticket sales",
+            "Nobody will be able to start a new purchase. Tickets already sold are not affected.",
+            function() {
+                return rpc("admin_unfold_set_sales", { p_edition_id: edition.id, p_open: false });
+            },
+            "adm-btn-warn"
+        ));
+
+    }
+
+    return el("article", { class: "adm-card" }, [
+        el("div", { class: "adm-card-body" }, [
+            el("h3", { text: "Ticket sales" }),
+            el("div", { class: "adm-badges" }, badges),
+            el("p", {
+                class: "adm-muted",
+                text: "A real edition can only open once it is approved and its date, time and venue are filled in."
+            })
+        ]),
+        el("div", { class: "adm-card-actions" }, buttons)
+    ]);
+
+}
+
+// Price, allocation and limits for one ticket category
+function ufCategoryCard(category, reload) {
+
+    const price = ufInput("number", category.price, { min: "1", step: "1" });
+    const allocation = ufInput("number", category.allocation, { min: "0", step: "1" });
+    const maxPer = ufInput("number", category.max_per_order, { min: "1", max: "50", step: "1" });
+    const active = el("input", { type: "checkbox" });
+    active.checked = !!category.is_active;
+
+    const save = actionButton("Save ticket settings", async function() {
+
+        if (price.value === "" || allocation.value === "" || maxPer.value === "") {
+            toast("Please fill in the price, allocation and maximum per order.", true);
+            return;
+        }
+
+        save.disabled = true;
+
+        try {
+
+            await rpc("admin_unfold_update_category", {
+                p_category_id: category.id,
+                p_price: Number(price.value),
+                p_allocation: Math.trunc(Number(allocation.value)),
+                p_max_per_order: Math.trunc(Number(maxPer.value)),
+                p_is_active: active.checked
+            });
+
+            toast("Ticket settings saved.");
+            reload();
+
+        } catch (error) {
+            save.disabled = false;
+            handleError(error);
+        }
+
+    }, "adm-btn-gold");
+
+    return el("article", { class: "adm-card" }, [
+        el("div", { class: "adm-card-body" }, [
+            el("h3", { text: category.name }),
+            el("p", {
+                class: "adm-line",
+                text: "Sold: " + category.sold + "  \u00B7  On hold: " + category.held
+            }),
+            ufField("Price per ticket (\u20A6)", price),
+            ufField("Total tickets available (allocation)", allocation),
+            ufField("Maximum tickets per order", maxPer),
+            el("label", { class: "adm-check" }, [active, "On sale"]),
+            el("p", { class: "adm-muted", text: "A new price applies to new orders only. Allocation cannot go below tickets sold or on hold." }),
+            save
+        ])
+    ]);
+
+}
+
+// Date, time and venue (shown in ticket emails)
+function ufDetailsCard(edition, reload) {
+
+    const date = ufInput("date", edition.event_date, { style: UF_DATE_STYLE });
+    const time = ufInput("text", edition.event_time, { placeholder: "e.g. 3:00 PM", maxlength: "60" });
+    const venue = ufInput("text", edition.venue_name, { placeholder: "Venue name", maxlength: "160" });
+    const address = ufInput("text", edition.venue_address, { placeholder: "Street address, city", maxlength: "240" });
+
+    const save = actionButton("Save event details", async function() {
+
+        save.disabled = true;
+
+        try {
+
+            await rpc("admin_unfold_update_event_details", {
+                p_edition_id: edition.id,
+                p_event_date: date.value || null,
+                p_event_time: time.value,
+                p_venue_name: venue.value,
+                p_venue_address: address.value
+            });
+
+            toast("Event details saved.");
+            reload();
+
+        } catch (error) {
+            save.disabled = false;
+            handleError(error);
+        }
+
+    }, "adm-btn-gold");
+
+    return el("article", { class: "adm-card" }, [
+        el("div", { class: "adm-card-body" }, [
+            el("h3", { text: "Event details" }),
+            el("p", { class: "adm-muted", text: "These appear in ticket emails. Leave them empty until they are confirmed." }),
+            ufField("Date", date),
+            ufField("Time", time),
+            ufField("Venue", venue),
+            ufField("Address", address),
+            save
+        ])
+    ]);
+
+}
+
+// ---------------------------------------------------------
+// UNFOLD ORDER ACTIONS (replaces the old ufOrderCard function)
+// ---------------------------------------------------------
+
+function ufResendTickets(order) {
+
+    openModal({
+        title: "Resend tickets?",
+        message: "The purchaser (" + order.purchaser_email + ") and every attendee will be emailed their tickets again.",
+        confirmText: "Resend tickets",
+        onConfirm: async function() {
+
+            let session = loadSession();
+
+            if (!session) throw new AuthError("Please sign in again.");
+
+            if (session.expires_at - 60 < Date.now() / 1000) {
+                await refreshSession();
+                session = loadSession();
+            }
+
+            const response = await fetch(SUPABASE_URL + "/functions/v1/unfold-resend-tickets", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": "Bearer " + session.access_token
+                },
+                body: JSON.stringify({ order_id: order.id })
+            });
+
+            const data = await response.json().catch(function() { return null; });
+
+            if (!response.ok) {
+                throw new Error((data && data.error) || "Could not resend the tickets.");
+            }
+
+        },
+        onDone: function() { toast("Tickets sent again."); renderUnfold(); }
+    });
+
+}
+
+function ufCancelOrder(order, refunded) {
+
+    openModal({
+        title: refunded ? "Cancel and mark as refunded?" : "Cancel this order?",
+        message: refunded
+            ? "Only continue after you have refunded " + money(order.total_amount) + " in Paystack. Every ticket on this order will stop working at the door and the seats return to sale."
+            : "Every ticket on this order will stop working at the door and the seats return to sale. No refund is recorded.",
+        reasonLabel: "Reason",
+        confirmText: refunded ? "Cancel and mark refunded" : "Cancel order",
+        onConfirm: function(reason) {
+            return rpc("admin_unfold_cancel_order", {
+                p_order_id: order.id,
+                p_refunded: refunded,
+                p_reason: reason
+            });
+        },
+        onDone: function() { toast("Order cancelled."); renderUnfold(); }
+    });
+
+}
+
+function ufUndoCheckin(ticket) {
+
+    openModal({
+        title: "Undo check-in?",
+        message: ticket.attendee_name + " (" + ticket.ticket_number + ") will be marked as not arrived.",
+        confirmText: "Undo check-in",
+        onConfirm: async function() {
+
+            const result = await rpc("unfold_undo_checkin", { p_ticket_number: ticket.ticket_number });
+
+            if (!result || result.result !== "undone") {
+                throw new Error("Could not undo this check-in.");
+            }
+
+        },
+        onDone: function() { toast("Check-in undone."); renderUnfold(); }
+    });
+
+}
+
+function ufOrderCard(order) {
+
+    const tickets = el("div", { class: "adm-details", hidden: true });
+
+    const toggle = actionButton("View tickets", function() {
+
+        tickets.hidden = !tickets.hidden;
+
+        if (tickets.hidden) return;
+
+        if (!order.tickets.length) {
+            tickets.replaceChildren(el("p", { class: "adm-muted", text: "No tickets issued for this order." }));
+            return;
+        }
+
+        tickets.replaceChildren.apply(tickets, order.tickets.map(function(ticket) {
+
+            const line = [
+                ticket.attendee_name + "  \u00B7  " + ticket.attendee_email + "  ",
+                ufBadge(ticket.status)
+            ];
+
+            if (ticket.status === "checked_in") {
+                line.push(" ");
+                line.push(actionButton("Undo check-in", function() { ufUndoCheckin(ticket); }));
+            }
+
+            return el("div", { class: "adm-kv" }, [
+                el("dt", { text: ticket.ticket_number }),
+                el("dd", {}, line)
+            ]);
+
+        }));
+
+    });
+
+    const actions = [toggle];
+
+    if (order.status === "paid") {
+        actions.push(actionButton("Resend tickets", function() { ufResendTickets(order); }));
+    }
+
+    if (order.status === "paid" || order.status === "needs_review") {
+        actions.push(actionButton("Cancel + refunded", function() { ufCancelOrder(order, true); }, "adm-btn-warn"));
+        actions.push(actionButton("Cancel (no refund)", function() { ufCancelOrder(order, false); }, "adm-btn-warn"));
+    }
+
+    return el("article", { class: "adm-card" }, [
+
+        el("div", { class: "adm-card-head" }, [
+            el("span", { class: "adm-ref", text: order.order_reference }),
+            ufBadge(order.status)
+        ]),
+
+        el("div", { class: "adm-card-body" }, [
+            el("h3", { text: order.purchaser_name }),
+            el("p", { class: "adm-line", text: order.purchaser_email + "  \u00B7  " + (order.purchaser_phone || "no phone") }),
+            el("p", { class: "adm-line", text: order.quantity + " \u00D7 " + order.category_name + "  \u00B7  " + money(order.total_amount) }),
+            el("p", { class: "adm-line", text: "Ordered: " + formatStamp(order.created_at) + (order.paid_at ? "  \u00B7  Paid: " + formatStamp(order.paid_at) : "") }),
+            el("div", { class: "adm-badges" }, [
+                el("span", { class: "adm-badge", text: "Payment: " + String(order.payment_status || "unknown").replace(/_/g, " ") }),
+                el("span", { class: "adm-badge", text: "Email:" }),
+                ufBadge(order.email_status)
+            ]),
+            order.admin_note ? el("div", { class: "adm-message", text: order.admin_note }) : null
+        ]),
+
+        el("div", { class: "adm-card-actions" }, actions),
+        tickets
+
+    ]);
+
+}
+
+
+async function renderUnfold() {
+
+    const view = $("view");
+
+    view.replaceChildren(
+        el("h1", { class: "adm-page-title", text: "UNFOLD" }),
+        el("p", { class: "adm-page-sub", text: "Ticket sales, settings and orders for UNFOLD editions." }),
+        el("p", { class: "adm-muted", text: "Loading..." })
+    );
+
+    let editions;
+
+    try {
+        editions = await rpc("admin_unfold_list_editions");
+    } catch (error) {
+        handleError(error);
+        return;
+    }
+
+    if (!Array.isArray(editions) || editions.length === 0) {
+        view.replaceChildren(
+            el("h1", { class: "adm-page-title", text: "UNFOLD" }),
+            el("div", { class: "adm-empty", text: "No UNFOLD editions found." })
+        );
+        return;
+    }
+
+    if (!editions.some(function(e) { return e.id === unfoldState.editionId; })) {
+        unfoldState.editionId = (editions.find(function(e) { return !e.is_test; }) || editions[0]).id;
+    }
+
+    const edition = editions.find(function(e) { return e.id === unfoldState.editionId; });
+
+    const editionSelect = el("select", { id: "uf-edition" }, editions.map(function(e) {
+        return el("option", { value: e.id, text: e.name + (e.is_test ? " (TEST)" : "") });
+    }));
+
+    editionSelect.value = edition.id;
+
+    editionSelect.addEventListener("change", function() {
+        unfoldState.editionId = editionSelect.value;
+        unfoldState.status = "all";
+        unfoldState.search = "";
+        unfoldState.offset = 0;
+        renderUnfold();
+    });
+
+    let allocated = 0;
+    let sold = 0;
+    let held = 0;
+
+    edition.categories.forEach(function(c) {
+        allocated += Number(c.allocation);
+        sold += Number(c.sold);
+        held += Number(c.held);
+    });
+
+    const statusSelect = el("select", { id: "uf-status" }, [
+        ["all", "All statuses"], ["paid", "Paid"], ["pending", "Pending"],
+        ["needs_review", "Needs review"], ["expired", "Expired"],
+        ["cancelled", "Cancelled"], ["refunded", "Refunded"]
+    ].map(function(option) {
+        return el("option", { value: option[0], text: option[1] });
+    }));
+
+    statusSelect.value = unfoldState.status;
+
+    const searchInput = el("input", {
+        type: "search",
+        id: "uf-search",
+        placeholder: "Reference, name, email or ticket number",
+        value: unfoldState.search
+    });
+
+    const list = el("div", {});
+    const pager = el("div", { class: "adm-pager" });
+
+    view.replaceChildren.apply(view, [
+
+        el("h1", { class: "adm-page-title", text: "UNFOLD" }),
+        el("p", { class: "adm-page-sub", text: "Ticket sales, settings and orders for UNFOLD editions." }),
+
+        el("div", { class: "adm-filters adm-filters-one" }, [
+            ufField("Edition", editionSelect)
+        ]),
+
+        el("div", { class: "adm-grid" }, [
+            statCard("Tickets sold", sold),
+            statCard("On hold", held),
+            statCard("Remaining", Math.max(allocated - sold - held, 0)),
+            statCard("Checked in", edition.checked_in)
+        ]),
+
+        edition.needs_review > 0
+            ? el("div", { class: "adm-form-error", text: edition.needs_review + " order(s) are marked Needs review: payment was received but the order could not be completed. Please check and refund if needed." })
+            : null,
+
+        el("h2", { class: "adm-section-title", text: "Sales and settings" }),
+        ufSalesCard(edition, renderUnfold)
+
+    ].concat(
+        edition.categories.map(function(c) { return ufCategoryCard(c, renderUnfold); }),
+        [
+            ufDetailsCard(edition, renderUnfold),
+
+            el("h2", { class: "adm-section-title", text: "Orders" }),
+
+            el("div", { class: "adm-filters" }, [
+                ufField("Status", statusSelect),
+                ufField("Search", searchInput),
+                el("span", {})
+            ]),
+
+            list,
+            pager
+        ]
+    ).filter(Boolean));
+
+    async function loadOrders() {
+
+        list.replaceChildren(el("p", { class: "adm-muted", text: "Loading orders..." }));
+        pager.replaceChildren();
+
+        let result;
+
+        try {
+
+            result = await rpc("admin_unfold_get_orders", {
+                p_edition_id: edition.id,
+                p_status: unfoldState.status === "all" ? null : unfoldState.status,
+                p_search: unfoldState.search || null,
+                p_limit: PAGE_SIZE,
+                p_offset: unfoldState.offset
+            });
+
+        } catch (error) {
+            list.replaceChildren();
+            handleError(error);
+            return;
+        }
+
+        const orders = result.orders || [];
+        const total = Number(result.total || 0);
+
+        list.replaceChildren();
+
+        if (!orders.length) {
+            list.appendChild(el("div", { class: "adm-empty", text: "No orders found." }));
+        }
+
+        orders.forEach(function(order) {
+            list.appendChild(ufOrderCard(order));
+        });
+
+        const from = total === 0 ? 0 : unfoldState.offset + 1;
+        const to = Math.min(unfoldState.offset + PAGE_SIZE, total);
+
+        pager.replaceChildren(
+            el("button", {
+                type: "button", class: "adm-btn adm-btn-light", text: "Previous",
+                disabled: unfoldState.offset === 0,
+                onClick: function() {
+                    unfoldState.offset = Math.max(0, unfoldState.offset - PAGE_SIZE);
+                    loadOrders();
+                }
+            }),
+            el("span", { class: "adm-muted", text: from + " to " + to + " of " + total }),
+            el("button", {
+                type: "button", class: "adm-btn adm-btn-light", text: "Next",
+                disabled: unfoldState.offset + PAGE_SIZE >= total,
+                onClick: function() {
+                    unfoldState.offset += PAGE_SIZE;
+                    loadOrders();
+                }
+            })
+        );
+
+    }
+
+    statusSelect.addEventListener("change", function() {
+        unfoldState.status = statusSelect.value;
+        unfoldState.offset = 0;
+        loadOrders();
+    });
+
+    let searchTimer = null;
+
+    searchInput.addEventListener("input", function() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function() {
+            unfoldState.search = searchInput.value.trim();
+            unfoldState.offset = 0;
+            loadOrders();
+        }, 400);
+    });
+
+    loadOrders();
+
+}
+
+
+
 
 // ---------------------------------------------------------
 // NAVIGATION
@@ -3506,10 +4099,8 @@ const views = {
     "custom-requests": renderCustomRequests,
     "referral-partners": renderReferralPartners,
     "partner-bonuses": renderPartnerBonuses,
-    "referral-withdrawals":
-    renderReferralWithdrawals
-    
-
+    "referral-withdrawals": renderReferralWithdrawals,
+    unfold: renderUnfold
     
 };
 function closeSidebar() {
