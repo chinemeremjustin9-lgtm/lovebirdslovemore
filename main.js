@@ -294,3 +294,94 @@ if (unfoldIntro) {
     }
 
 }
+
+
+/* LOVEBIRDSLOVEMORE LATEST UPDATES ROTATOR */
+
+(function () {
+
+    function initLatestUpdatesRotator() {
+
+        const rotator = document.querySelector(".lbm-update-rotator");
+
+        if (!rotator || rotator.dataset.initialized === "true") return;
+
+        const slides = rotator.querySelectorAll(".lbm-rotator-slide");
+        const dots = rotator.querySelectorAll(".lbm-rotator-dots button");
+        const prevBtn = rotator.querySelector(".lbm-rotator-prev");
+        const nextBtn = rotator.querySelector(".lbm-rotator-next");
+
+        if (!slides.length) return;
+
+        rotator.dataset.initialized = "true";
+
+        let currentSlide = 0;
+        let autoRotate;
+
+        function showSlide(index) {
+
+            currentSlide = (index + slides.length) % slides.length;
+
+            slides.forEach((slide, i) => {
+                slide.classList.toggle("is-active", i === currentSlide);
+                slide.setAttribute("aria-hidden", i !== currentSlide);
+            });
+
+            dots.forEach((dot, i) => {
+                dot.classList.toggle("is-active", i === currentSlide);
+
+                if (i === currentSlide) {
+                    dot.setAttribute("aria-current", "true");
+                } else {
+                    dot.removeAttribute("aria-current");
+                }
+            });
+
+        }
+
+        function startAutoRotate() {
+            clearInterval(autoRotate);
+            autoRotate = setInterval(() => {
+                showSlide(currentSlide + 1);
+            }, 6000);
+        }
+
+        if (nextBtn) {
+            nextBtn.addEventListener("click", () => {
+                showSlide(currentSlide + 1);
+                startAutoRotate();
+            });
+        }
+
+        if (prevBtn) {
+            prevBtn.addEventListener("click", () => {
+                showSlide(currentSlide - 1);
+                startAutoRotate();
+            });
+        }
+
+        dots.forEach((dot, index) => {
+            dot.addEventListener("click", () => {
+                showSlide(index);
+                startAutoRotate();
+            });
+        });
+
+        rotator.addEventListener("mouseenter", () => clearInterval(autoRotate));
+        rotator.addEventListener("mouseleave", startAutoRotate);
+
+        rotator.addEventListener("focusin", () => clearInterval(autoRotate));
+        rotator.addEventListener("focusout", startAutoRotate);
+
+        showSlide(0);
+        startAutoRotate();
+
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initLatestUpdatesRotator);
+    } else {
+        initLatestUpdatesRotator();
+    }
+
+})();
