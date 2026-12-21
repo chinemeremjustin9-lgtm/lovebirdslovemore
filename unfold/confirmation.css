@@ -1,0 +1,169 @@
+/* UNFOLD confirmation page. Uses the same navy and gold as the ticket page. */
+.uf-conf-hero { padding-bottom: 110px; }
+
+.uf-conf-wrap {
+    width: min(640px, 92%);
+    margin: -62px auto 0;
+    position: relative;
+}
+
+.uf-conf-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 42px 34px 34px;
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(11, 23, 48, .10);
+    border-top: 3px solid #d8ad50;
+}
+
+.uf-conf-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #0b1730;
+    color: #d8ad50;
+    font-size: 26px;
+}
+
+.uf-conf-card[data-state="paid"] .uf-conf-icon { background: #d8ad50; color: #0b1730; }
+.uf-conf-card[data-state="failed"] .uf-conf-icon { background: #fff0f0; color: #a52d2d; }
+
+.uf-conf-card h2 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(24px, 5vw, 30px);
+    line-height: 1.25;
+    color: #0b1730;
+    margin: 0 0 12px;
+}
+
+.uf-conf-card > p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #5d6877;
+    margin: 0 auto;
+    max-width: 480px;
+}
+
+.uf-conf-ref {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: #faf7ef;
+    border: 1px dashed #d8ad50;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 26px 0 0;
+    text-align: left;
+}
+
+.uf-conf-ref[hidden], .uf-conf-steps[hidden] { display: none; }
+
+.uf-conf-ref span {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    color: #a47b2e;
+    margin-bottom: 4px;
+}
+
+.uf-conf-ref strong {
+    font-size: 17px;
+    letter-spacing: 1px;
+    color: #0b1730;
+    word-break: break-all;
+}
+
+.uf-conf-ref button {
+    flex-shrink: 0;
+    background: #fff;
+    border: 1px solid #d8ad50;
+    color: #0b1730;
+    border-radius: 6px;
+    padding: 9px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.uf-conf-steps {
+    list-style: none;
+    counter-reset: ufstep;
+    text-align: left;
+    margin: 28px 0 0;
+    padding: 24px 0 0;
+    border-top: 1px solid #eceef0;
+}
+
+.uf-conf-steps li {
+    counter-increment: ufstep;
+    position: relative;
+    padding: 0 0 16px 44px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #4a5565;
+}
+
+.uf-conf-steps li:before {
+    content: counter(ufstep);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #0b1730;
+    color: #d8ad50;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.uf-conf-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 26px;
+}
+
+.uf-conf-btn,
+.uf-conf-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 14px 22px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .4px;
+}
+
+.uf-conf-btn { background: #0b1730; color: #fff; }
+.uf-conf-btn i { color: #d8ad50; }
+.uf-conf-btn-outline { border: 1px solid #d8ad50; color: #0b1730; background: #fff; }
+
+.uf-conf-sign {
+    text-align: center;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 14px;
+    color: #8a7b57;
+    margin: 28px 0 0;
+}
+
+@media (max-width: 560px) {
+    .uf-conf-card { padding: 34px 22px 28px; }
+    .uf-conf-ref { flex-direction: column; align-items: stretch; text-align: center; }
+    .uf-conf-actions { flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .uf-conf-icon .fa-spin { animation: none; }
+}

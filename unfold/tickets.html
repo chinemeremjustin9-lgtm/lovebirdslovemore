@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Register for The UNFOLD Experience 2027 — Enugu Edition.">
+    <meta name="robots" content="noindex,follow">
+
+    <title>Get Your Ticket | UNFOLD 2027</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/unfold/unfold.css">
+</head>
+<header class="uf-header">
+    <nav class="uf-nav" aria-label="UNFOLD navigation">    <a class="uf-brand" href="/unfold/">
+        UNFOLD<span>BY LOVEBIRDSLOVEMORE</span>
+    </a>
+
+    <button class="uf-menu" type="button"
+        aria-label="Toggle navigation" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <ul class="uf-navlinks">
+        <li><a href="/unfold/#about">About</a></li>
+        <li><a href="/unfold/#experience">The Experience</a></li>
+        <li><a href="/unfold/#edition">2027 Edition</a></li>
+        <li><a href="/unfold/#updates">Updates</a></li>
+        <li><a href="/unfold/#get-involved">Get Involved</a></li>
+        <li><a href="/unfold/tickets.html">Book Your Ticket <i class="fa-solid fa-arrow-right"></i></a></li>
+    </ul>
+
+</nav>
+
+</header>
+<body class="unfold-page">
+
+
+
+<main class="uf-ticket-page">
+
+    <section class="uf-ticket-hero">
+        <p class="uf-kicker">YOUR PLACE IN THE CONVERSATION</p>
+
+        <h1>Be Part of <span>the Experience.</span></h1>
+
+        <p>
+            Secure your place at the first UNFOLD Experience.
+            Real people. Real stories. Real connections.
+        </p>
+
+        <div class="uf-ticket-event-info">
+            <span><i class="fa-regular fa-calendar"></i> 2027</span>
+            <span><i class="fa-solid fa-location-dot"></i> Enugu Edition</span>
+            <span><i class="fa-solid fa-ticket"></i> Limited Allocation</span>
+        </div>
+    </section>
+
+    <section class="uf-ticket-layout">
+
+        <div class="uf-ticket-main">
+
+            <div class="uf-ticket-section-heading">
+                <span>01</span>
+                <div>
+                    <h2>Select Your Ticket</h2>
+                    <p>Choose how many people will be attending.</p>
+                </div>
+            </div>
+
+            <div class="uf-ticket-option">
+
+                <div class="uf-ticket-option-info">
+                    <span class="uf-ticket-category">STANDARD ADMISSION</span>
+                    <h3>UNFOLD Experience 2027</h3>
+                    <p>Access to the UNFOLD Experience — Enugu Edition.</p>
+                   <strong><span id="ufPriceDisplay">₦5,000</span> <small>/ person</small></strong></div>
+
+                <div class="uf-quantity-control">
+                    <button type="button" id="ufMinus" aria-label="Remove one ticket">
+                        <i class="fa-solid fa-minus"></i>
+                    </button>
+
+                    <span id="ufQuantity">1</span>
+
+                    <button type="button" id="ufPlus" aria-label="Add one ticket">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="uf-ticket-note">
+                <i class="fa-solid fa-circle-info"></i>
+                Each ticket belongs to one attendee and will have its own unique ticket number.
+            </div>
+
+            <div class="uf-ticket-divider"></div>
+
+            <div class="uf-ticket-section-heading">
+                <span>02</span>
+                <div>
+                    <h2>Purchaser Information</h2>
+                    <p>Who is making this booking?</p>
+                </div>
+            </div>
+<div id="ufSalesStatus" aria-live="polite"></div>
+            <form id="ufTicketForm">
+
+                <div class="uf-form-grid">
+
+                    <div class="uf-field uf-field-full">
+                        <label for="ufBuyerName">Full Name</label>
+                        <input type="text" id="ufBuyerName" name="buyer_name"
+                            placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="uf-field">
+                        <label for="ufBuyerEmail">Email Address</label>
+                        <input type="email" id="ufBuyerEmail" name="buyer_email"
+                            placeholder="you@example.com" required>
+                    </div>
+
+                    <div class="uf-field">
+                        <label for="ufBuyerPhone">Phone Number</label>
+                        <input type="tel" id="ufBuyerPhone" name="buyer_phone"
+                            placeholder="Your phone number" required>
+                    </div>
+
+                </div>
+
+                <div class="uf-ticket-divider"></div>
+
+                <div class="uf-ticket-section-heading">
+                    <span>03</span>
+                    <div>
+                        <h2>Attendee Details</h2>
+                        <p>Enter the details of everyone attending.</p>
+                    </div>
+                </div>
+
+                <div id="ufAttendeeFields"></div>
+
+                <div class="uf-ticket-divider"></div>
+
+                <div class="uf-ticket-section-heading">
+                    <span>04</span>
+                    <div>
+                        <h2>Booking Summary</h2>
+                        <p>Review your order before proceeding.</p>
+                    </div>
+                </div>
+
+                <div class="uf-ticket-summary">
+
+                    <div>
+                        <span>Ticket category</span>
+                        <strong>Standard Admission</strong>
+                    </div>
+
+                    <div>
+                        <span>Number of tickets</span>
+                        <strong id="ufSummaryQuantity">1</strong>
+                    </div>
+
+                    <div>
+                        <span>Price per ticket</span>
+                        <strong id="ufSummaryPrice">₦5,000</strong>
+                    </div>
+
+                    <div class="uf-summary-total">
+                        <span>Total Amount</span>
+                        <strong id="ufTotal">₦5,000</strong>
+                    </div>
+
+                </div>
+
+                <label class="uf-ticket-agreement">
+                    <input type="checkbox" id="ufAgreement" required>
+                    <span>
+                        I confirm that the information provided is correct and
+                        understand that each ticket is assigned to an individual attendee.
+                    </span>
+                </label>
+
+                <button type="submit" class="uf-ticket-submit" id="ufSubmit">
+                    Continue to Secure Payment
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+                <p class="uf-ticket-secure-note">
+                    <i class="fa-solid fa-lock"></i>
+                    Secure payment processing will be provided through Paystack.
+                </p>
+
+                <div id="ufTicketMessage" class="uf-ticket-message" aria-live="polite"></div>
+
+            </form>
+
+        </div>
+
+        <aside class="uf-ticket-sidebar">
+
+            <div class="uf-ticket-side-card">
+
+                <p class="uf-kicker">THE FIRST EDITION</p>
+
+                <h3>THE UNFOLD EXPERIENCE 2027</h3>
+
+                <span class="uf-side-edition">ENUGU EDITION</span>
+
+                <div class="uf-side-line"></div>
+
+                <p class="uf-side-theme">
+                    LOVE.<br>
+                    RELATIONSHIPS.<br>
+                    MARRIAGE.
+                </p>
+
+                <div class="uf-side-line"></div>
+
+                <p class="uf-side-description">
+                    Beyond what we know, beyond what we see.
+                </p>
+
+                <span class="uf-side-brand">
+                    A LOVEBIRDSLOVEMORE EXPERIENCE
+                </span>
+
+            </div>
+
+            <div class="uf-ticket-side-help">
+                <i class="fa-regular fa-circle-question"></i>
+                <h4>Need assistance?</h4>
+                <p>Contact our team if you need help with your registration.</p>
+                <a href="/contact-us.html">Contact Us <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+        </aside>
+
+    </section>
+
+</main>
+
+<footer class="uf-footer">
+    <div class="uf-footer-inner">
+        <span>© 2027 UNFOLD · Presented by Lovebirdslovemore</span>
+        <a href="/">Lovebirdslovemore</a>
+    </div>
+</footer>
+
+<script src="/unfold/unfold-config.js"></script>
+<script src="/unfold/unfold.js" defer></script>
+<script src="/unfold/tickets.js" defer></script>
+
+</body>
+</html>
