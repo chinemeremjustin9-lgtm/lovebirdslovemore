@@ -256,3 +256,41 @@ if (xenaAcceptance && xenaWhatsAppButton) {
     })
     .catch(error => console.error("Referral tracking error:", error));
 })();
+
+
+
+/* UNFOLD SCROLL-TRIGGERED ROTATION */
+
+const unfoldIntro = document.querySelector('.uf-home-intro');
+
+if (unfoldIntro) {
+
+    if ('IntersectionObserver' in window) {
+
+        const unfoldObserver = new IntersectionObserver((entries) => {
+
+            entries.forEach((entry) => {
+
+                if (entry.isIntersecting) {
+
+                    unfoldIntro.classList.add('uf-rotation-active');
+
+                    unfoldObserver.unobserve(unfoldIntro);
+
+                }
+
+            });
+
+        }, {
+            threshold: 0.25
+        });
+
+        unfoldObserver.observe(unfoldIntro);
+
+    } else {
+
+        unfoldIntro.classList.add('uf-rotation-active');
+
+    }
+
+}
