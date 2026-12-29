@@ -102,6 +102,35 @@ if (selectedService === "emotional" && packageDetails[selectedPackage]) {
 }
 
 
+// Current price from the dashboard. If it cannot load, the price above stays.
+fetch(SUPPORT_SUPABASE_URL + "/rest/v1/rpc/get_service_prices", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "apikey": SUPPORT_SUPABASE_KEY },
+    body: "{}"
+})
+    .then(function(response) { return response.ok ? response.json() : []; })
+    .then(function(services) {
+
+        const service = services.find(function(s) {
+            return s.category === "emotional_support" &&
+                String(s.name).toLowerCase().indexOf(selectedPackage) === 0;
+        });
+
+        if (!service || !packageDetails[selectedPackage] || selectedService !== "emotional") return;
+
+        const text = service.active
+            ? "\u20A6" + Number(service.price).toLocaleString("en-NG")
+            : "Currently unavailable";
+
+        packageDetails[selectedPackage].price = text;
+        packagePrice.textContent = text;
+        document.getElementById("review-price").textContent = text;
+        document.getElementById("review-booking").disabled = !service.active;
+
+    })
+    .catch(function() {});
+
+
 // ==========================================
 // 4. APPOINTMENT CALENDAR
 // ==========================================
@@ -474,12 +503,24 @@ const bookingIntention = document.getElementById("booking-intention");
 
 const marketingConsent = document.getElementById("marketing-consent");
 
+const policyBox = document.getElementById("policy-acceptance");
+
 
 // ==========================================
 // 8. REVIEW BOOKING
 // ==========================================
 
 reviewButton.addEventListener("click", function() {
+
+    if (!policyBox.checked) {
+
+        alert("Please tick the box to agree to the Booking Policies.");
+
+        policyBox.focus();
+
+        return;
+
+    }
 
     if (
         !customerName.value.trim() ||
@@ -644,10 +685,15 @@ paymentButton.addEventListener("click", async function() {
     }
 
 
-    // The booking policies are accepted on the previous page (the
-    // "Before You Proceed" banner), so no second tick box is needed here.
-    // This acceptance is sent to the backend, which records it with the order.
-    const policyAccepted = true;
+    const policyAccepted = policyBox.checked;
+
+    if (!policyAccepted) {
+
+        alert("Please tick the box to agree to the Booking Policies.");
+
+        return;
+
+    }
 
 
     if (!selectedAppointmentDate || !selectedAppointmentTime) {

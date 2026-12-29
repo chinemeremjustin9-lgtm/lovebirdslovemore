@@ -306,8 +306,8 @@ if (unfoldIntro) {
 
         if (!rotator || rotator.dataset.initialized === "true") return;
 
-        const slides = rotator.querySelectorAll(".lbm-rotator-slide");
-        const dots = rotator.querySelectorAll(".lbm-rotator-dots button");
+        let slides = rotator.querySelectorAll(".lbm-rotator-slide");
+        let dots = rotator.querySelectorAll(".lbm-rotator-dots button");
         const prevBtn = rotator.querySelector(".lbm-rotator-prev");
         const nextBtn = rotator.querySelector(".lbm-rotator-next");
 
@@ -367,6 +367,16 @@ if (unfoldIntro) {
             });
         });
 
+        // Slides added from the dashboard arrive a moment later
+        rotator.addEventListener("lb:slides", () => {
+            slides = rotator.querySelectorAll(".lbm-rotator-slide");
+            dots = rotator.querySelectorAll(".lbm-rotator-dots button");
+            dots.forEach((dot, index) => {
+                dot.onclick = () => { showSlide(index); startAutoRotate(); };
+            });
+            showSlide(0);
+        });
+
         rotator.addEventListener("mouseenter", () => clearInterval(autoRotate));
         rotator.addEventListener("mouseleave", startAutoRotate);
 
@@ -384,4 +394,144 @@ if (unfoldIntro) {
         initLatestUpdatesRotator();
     }
 
+})();
+
+// FAQs and contact links managed from the dashboard
+(function () {
+    function read(path) {
+        return fetch("https://mqikyjkuomgmedryzpay.supabase.co/rest/v1/" + path,
+            { headers: { apikey: "sb_publishable_x3kV_QEE3pE6XNy94FMdVA_NdvvvbsW" } })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .catch(function () { return []; });
+    }
+
+    read("site_contacts?select=*").then(function (rows) {
+        const c = rows[0];
+        if (!c) return;
+        document.querySelectorAll('a[href*="wa.me/"]').forEach(function (a) {
+            if (c.whatsapp) a.href = a.href.replace(/wa\.me\/\d+/, "wa.me/" + c.whatsapp);
+        });
+        document.querySelectorAll('a[href^="mailto:"]').forEach(function (a) {
+            if (c.email) a.href = a.getAttribute("href").replace(/mailto:[^?]*/, "mailto:" + c.email);
+        });
+    });
+
+    const box = document.querySelector(".contact-faqs-container");
+    if (!box) return;
+
+    read("site_faqs?select=*&order=created_at.asc").then(function (rows) {
+        if (!rows.length) return;
+        const group = document.createElement("div");
+        group.className = "contact-faq-category";
+        const heading = document.createElement("h3");
+        heading.textContent = "More Questions";
+        group.append(heading);
+        rows.forEach(function (row) {
+            const item = document.createElement("details");
+            const q = document.createElement("summary");
+            const a = document.createElement("p");
+            q.textContent = row.question;
+            a.textContent = row.answer;
+            item.append(q, a);
+            group.append(item);
+        });
+        box.append(group);
+    });
+})();
+
+
+// Testimonials on the homepage
+(function () {
+    const footer = document.querySelector("footer");
+    if (!footer || !document.querySelector(".lbm-update-rotator")) return;
+
+    const api = "https://mqikyjkuomgmedryzpay.supabase.co/rest/v1/";
+    const key = "sb_publishable_x3kV_QEE3pE6XNy94FMdVA_NdvvvbsW";
+    const section = document.createElement("section");
+    section.id = "testimonials";
+    section.innerHTML =
+        '<style>#testimonials{padding:36px 24px;max-width:520px;margin:0 auto;text-align:center;color:#172f50;font-size:14px}' +
+        '#testimonials h2{font-size:21px;font-weight:600;margin:0 0 18px}' +
+        '#testimonials blockquote{margin:12px 0;padding:16px;border:1px solid #eadfc4;border-radius:12px;background:#fff}' +
+        '#testimonials input,#testimonials textarea,#testimonials select{width:100%;box-sizing:border-box;margin:6px 0;padding:10px 12px;border:1px solid #e3e5ec;border-radius:8px;background:#fff;font:inherit;font-size:14px}' +
+        '#testimonials summary{display:inline-block;list-style:none;margin-bottom:12px;padding:9px 20px;border:1px solid #b28a35;border-radius:30px;color:#8a6a25;font-size:13px;cursor:pointer}' +
+        '#testimonials summary::-webkit-details-marker{display:none}' +
+        '#testimonials button{margin-top:6px;padding:10px 28px;border:0;border-radius:30px;background:#172f50;color:#fff;font:inherit;font-size:13px;cursor:pointer}' +
+        '#testimonials label{display:flex;gap:8px;text-align:left;margin:8px 0;font-size:12px;color:#5d687e}#testimonials label input{width:auto;margin:0}</style>' +
+        '<h2>What Our Lovebirds Say</h2><div></div>' +
+        '<details><summary>Share Your Experience</summary><form>' +
+        '<input name="name" placeholder="Your first name" minlength="2" maxlength="40" required>' +
+        '<textarea name="comment" rows="4" placeholder="Your experience with us" minlength="10" maxlength="500" required></textarea>' +
+        '<select name="rating"><option value="">Star rating (optional)</option><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>' +
+        '<label><input type="checkbox" name="consent" required><span>I agree that Lovebirdslovemore may publish my name and comment.</span></label>' +
+        '<button type="submit">Send</button><p role="status"></p></form></details>';
+    footer.parentNode.insertBefore(section, footer);
+
+    const form = section.querySelector("form");
+    const status = section.querySelector("[role=status]");
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const button = form.querySelector("button");
+        button.disabled = true;
+        const response = await fetch(api + "rpc/submit_testimonial", {
+            method: "POST",
+            headers: { apikey: key, "Content-Type": "application/json" },
+            body: JSON.stringify({
+                p_name: form.elements.name.value,
+                p_comment: form.elements.comment.value,
+                p_rating: Number(form.elements.rating.value) || null,
+                p_consent: form.elements.consent.checked
+            })
+        }).catch(function () { return null; });
+        if (response && response.ok) {
+            form.reset();
+            status.textContent = "Thank you. It will appear once we have reviewed it.";
+        } else {
+            status.textContent = "We couldn't send that. Please try again.";
+        }
+        button.disabled = false;
+    });
+
+    fetch(api + "site_testimonials?select=name,comment,rating&approved=eq.true&order=created_at.desc&limit=6", { headers: { apikey: key } })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (rows) {
+            rows.forEach(function (row) {
+                const card = document.createElement("blockquote");
+                const stars = document.createElement("div");
+                const words = document.createElement("p");
+                const who = document.createElement("strong");
+                stars.textContent = "★".repeat(row.rating || 0);
+                stars.style.color = "#b28a35";
+                words.textContent = row.comment;
+                who.textContent = row.name;
+                card.append(stars, words, who);
+                section.querySelector("div").append(card);
+            });
+        })
+        .catch(function () {});
+})();
+
+
+// Homepage headline and introduction from the dashboard
+(function () {
+    const hero = document.querySelector("section#home.hero");
+    if (!hero) return;
+    fetch("https://mqikyjkuomgmedryzpay.supabase.co/rest/v1/site_hero?select=*",
+        { headers: { apikey: "sb_publishable_x3kV_QEE3pE6XNy94FMdVA_NdvvvbsW" } })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (rows) {
+            const t = rows[0];
+            if (!t) return;
+            const label = hero.querySelector(".hero-label");
+            const heading = hero.querySelector("h1");
+            const intro = hero.querySelector(".hero-text");
+            if (label && t.label) label.textContent = t.label;
+            if (intro && t.intro) intro.textContent = t.intro;
+            if (heading && t.headline) {
+                heading.textContent = t.headline;
+                heading.style.whiteSpace = "pre-line";
+            }
+        })
+        .catch(function () {});
 })();

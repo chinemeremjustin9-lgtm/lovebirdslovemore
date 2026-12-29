@@ -7,11 +7,12 @@
 
     <title>Partner Dashboard | Lovebirdslovemore</title>
 
-    <link rel="stylesheet" href="partner-dashboard.css">
+    <link rel="stylesheet" href="partner-dashboard.css?v=4">
 
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
+    <link rel="manifest" href="partner.webmanifest">
 </head>
 
 <body>
@@ -63,6 +64,11 @@
             <a href="#withdrawals" class="pd-nav-link">
                 <i class="fa-solid fa-wallet"></i>
                 Withdrawals
+            </a>
+
+            <a href="#settings" class="pd-nav-link">
+                <i class="fa-solid fa-shield-halved"></i>
+                Settings
             </a>
 
         </nav>
@@ -200,7 +206,7 @@
                 <div class="pd-topbar-profile">
 
                     <img
-                        src="https://placehold.co/100x100?text=LB"
+                        src="lovebirds_no_background.png"
                         id="pd-topbar-avatar"
                         alt="Partner profile">
 
@@ -693,6 +699,15 @@
                             required>
 
 
+                        <button type="button" id="pd-withdrawal-send-code">Email Me a Code</button>
+
+                        <label for="pd-withdrawal-code">6-Digit Email Code</label>
+                        <input type="text" id="pd-withdrawal-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+
+                        <label for="pd-withdrawal-pin">4-Digit Withdrawal PIN</label>
+                        <input type="password" id="pd-withdrawal-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+
+
                         <button type="submit"
                             id="pd-withdrawal-submit">
 
@@ -710,6 +725,101 @@
 
                     </form>
 
+                </div>
+
+            </section>
+
+
+            <!-- SECURITY SETTINGS -->
+
+            <section class="pd-section" id="settings">
+
+                <div class="pd-section-heading">
+                    <div>
+                        <span class="pd-eyebrow">SECURITY</span>
+                        <h2>Settings</h2>
+                        <p id="pd-pin-status">Your 4-digit PIN protects your withdrawals.</p>
+                    </div>
+                </div>
+
+                <div class="pd-withdrawal-card">
+                    <h3>Phone Notifications</h3>
+                    <p>Get an alert for new commissions and bonuses.</p>
+                    <button type="button" id="pd-push-button" style="width:100%;border:0;border-radius:10px;padding:16px;background:#0b1730;color:#fff;font:inherit">Turn On Notifications</button>
+                    <p id="pd-push-message" role="status" aria-live="polite"></p>
+                </div>
+
+                <div class="pd-withdrawal-card">
+                    <form id="pd-pin-form">
+
+                        <button type="button" id="pd-pin-send-code">Email Me a Code</button>
+
+                        <label for="pd-pin-code">6-Digit Email Code</label>
+                        <input type="text" id="pd-pin-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+
+                        <div id="pd-current-pin-box" hidden>
+                            <label for="pd-current-pin">Current PIN</label>
+                            <input type="password" id="pd-current-pin" inputmode="numeric" maxlength="4" autocomplete="off">
+                        </div>
+
+                        <label for="pd-new-pin">New PIN</label>
+                        <input type="password" id="pd-new-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+                        <label for="pd-confirm-pin">Confirm New PIN</label>
+                        <input type="password" id="pd-confirm-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+
+                        <button type="submit">Save PIN</button>
+
+                        <p id="pd-pin-message" role="status" aria-live="polite"></p>
+
+                    </form>
+                </div>
+
+            <div class="pd-withdrawal-card">
+                    <form id="pd-details-form">
+
+                        <h3>My Details</h3>
+                        <p id="pd-details-current"></p>
+
+                        <label for="pd-phone">New Phone Number</label>
+                        <input id="pd-phone" type="tel" autocomplete="tel">
+
+                        <label for="pd-bank">New Bank Name</label>
+                        <input id="pd-bank" type="text">
+
+                        <label for="pd-account-name">Account Name</label>
+                        <input id="pd-account-name" type="text">
+
+                        <label for="pd-account-number">10-Digit Account Number</label>
+                        <input id="pd-account-number" type="text" inputmode="numeric" maxlength="10">
+
+                        <button type="button" id="pd-details-send-code">Email Me a Code</button>
+
+                        <label for="pd-details-code">6-Digit Email Code</label>
+                        <input id="pd-details-code" type="text" inputmode="numeric" maxlength="6" required>
+
+                        <label for="pd-details-pin">Withdrawal PIN</label>
+                        <input id="pd-details-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required>
+
+                        <button type="submit">Save Changes</button>
+
+                        <p id="pd-details-message" role="status" aria-live="polite"></p>
+
+                    </form>
+                </div>
+
+                <div class="pd-withdrawal-card">
+                    <form id="pd-email-form">
+
+                        <h3>Change Email</h3>
+
+                        <label for="pd-new-email">New Email Address</label>
+                        <input id="pd-new-email" type="email" required autocomplete="email">
+
+                        <button type="submit">Change Email</button>
+
+                        <p id="pd-email-message" role="status" aria-live="polite"></p>
+
+                    </form>
                 </div>
 
             </section>
@@ -746,7 +856,7 @@
                         <div class="pd-avatar-wrapper">
 
                             <img
-                                src="https://placehold.co/150x150?text=LB"
+                                src="lovebirds_no_background.png"
                                 id="pd-profile-avatar"
                                 alt="Partner profile picture">
 
@@ -865,7 +975,9 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <script src="partner-dashboard.js"></script>
+    <script src="partner-dashboard.js?v=3"></script>
+    <script src="partner-security.js?v=5"></script>
+    <script src="push.js"></script>
 
 </body>
 

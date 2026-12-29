@@ -13,7 +13,7 @@ const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable_x3kV_QEE3pE6XNy94FMdVA_NdvvvbsW";
 
 const PASSWORD_RESET_REDIRECT_URL =
-    "http://localhost:7700/partner-reset-password.html";
+    new URL("partner-reset-password.html", window.location.href).href;
 
 const PARTNER_DASHBOARD_URL =
     "partner-dashboard.html";

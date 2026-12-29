@@ -995,12 +995,11 @@ document.getElementById(
         const { data, error } =
             await partnerDashboardClient.rpc(
 
-                "referral_request_withdrawal",
-
+                "partner_request_withdrawal",
                 {
-
-                    p_amount: amount
-
+                    p_amount: amount,
+                    p_code: document.getElementById("pd-withdrawal-code").value,
+                    p_pin: document.getElementById("pd-withdrawal-pin").value
                 }
 
             );
@@ -1012,6 +1011,7 @@ document.getElementById(
         if (!data || data.success !== true) {
 
             throw new Error(
+                (data && data.message) ||
                 "Your withdrawal request could not be completed."
             );
 
@@ -1023,6 +1023,8 @@ document.getElementById(
 
 
         amountInput.value = "";
+        document.getElementById("pd-withdrawal-code").value = "";
+        document.getElementById("pd-withdrawal-pin").value = "";
 
 
         showToast(
@@ -1318,6 +1320,7 @@ async function initialisePartnerDashboard() {
 
 
       await loadDashboardData();
+      showSavedAvatar();
 
         // Click statistics must never stop the dashboard from opening
         try {
@@ -1438,3 +1441,27 @@ initialisePartnerDashboard();
 // =========================================================
 // END OF PROFILE PHOTO
 // =========================================================
+
+// Show the partner's saved photo again after a refresh
+async function showSavedAvatar() {
+
+    const { data: auth } = await partnerDashboardClient.auth.getUser();
+
+    if (!auth || !auth.user) return;
+
+    const { data } = partnerDashboardClient.storage
+        .from(AVATAR_BUCKET)
+        .getPublicUrl(`${auth.user.id}/${partnerDashboardData.partner_id}/avatar`);
+
+    const url = `${data.publicUrl}?updated=${Date.now()}`;
+    const photo = new Image();
+
+    // Only swap the logo out if a photo really exists
+    photo.onload = function () {
+        document.getElementById("pd-profile-avatar").src = url;
+        document.getElementById("pd-topbar-avatar").src = url;
+    };
+
+    photo.src = url;
+
+}

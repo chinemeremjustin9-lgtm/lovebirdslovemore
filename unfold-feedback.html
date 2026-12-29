@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNFOLD Feedback | Lovebirdslovemore</title>
+<style>
+body { margin: 0; font-family: Arial, sans-serif; background: #0b1730; color: #172f50; }
+main { background: #fff; border-radius: 16px; max-width: 420px; margin: 30px 16px; padding: 24px; }
+@media (min-width: 460px) { main { margin-left: auto; margin-right: auto; } }
+h1 { font-size: 22px; }
+input, select, textarea { width: 100%; box-sizing: border-box; margin: 8px 0; padding: 12px; border: 1px solid #d8dbe3; border-radius: 10px; font: inherit; }
+button { background: #172f50; color: #fff; border: 0; border-radius: 30px; padding: 12px 28px; font: inherit; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+    <h1>How was UNFOLD?</h1>
+    <form id="feedback">
+        <select name="rating" required>
+            <option value="">Your rating</option>
+            <option value="5">★★★★★ Excellent</option>
+            <option value="4">★★★★ Good</option>
+            <option value="3">★★★ Okay</option>
+            <option value="2">★★ Poor</option>
+            <option value="1">★ Very poor</option>
+        </select>
+        <textarea name="comment" rows="5" maxlength="800" placeholder="What did you enjoy? What should we improve?"></textarea>
+        <input name="name" maxlength="40" placeholder="Your name (optional)">
+        <button type="submit">Send Feedback</button>
+        <p id="status" role="status"></p>
+    </form>
+</main>
+<script>
+document.getElementById("feedback").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const form = event.target;
+    const status = document.getElementById("status");
+    const response = await fetch("https://mqikyjkuomgmedryzpay.supabase.co/rest/v1/rpc/submit_unfold_feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": "sb_publishable_x3kV_QEE3pE6XNy94FMdVA_NdvvvbsW" },
+        body: JSON.stringify({
+            p_name: form.elements.name.value,
+            p_rating: Number(form.elements.rating.value),
+            p_comment: form.elements.comment.value
+        })
+    }).catch(function () { return null; });
+    if (response && response.ok) {
+        form.reset();
+        status.textContent = "Thank you for your feedback.";
+    } else {
+        status.textContent = "We couldn't send that. Please try again.";
+    }
+});
+</script>
+</body>
+</html>

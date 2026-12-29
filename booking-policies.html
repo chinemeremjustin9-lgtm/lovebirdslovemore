@@ -800,26 +800,12 @@
             help create better experiences for everyone.
         </p>
 
-        <div class="acknowledgement-checkbox">
-
-            <input
-                type="checkbox"
-                id="policy-agreement"
-            >
-
-            <label for="policy-agreement">
-                I confirm that I have read and understood
-                the policies applicable to my selected service.
-            </label>
-
-        </div>
-
         <button
             type="button"
             id="policy-continue"
-            disabled
+            onclick="window.location.href='index.html'"
         >
-            Continue
+            Back to Homepage
             <i class="fas fa-arrow-right"></i>
         </button>
 
@@ -842,42 +828,5 @@
     </p>
 
 </footer>
-<script>
-
-const policyCheckbox = document.getElementById("policy-agreement");
-const continueButton = document.getElementById("policy-continue");
-
-const urlParams = new URLSearchParams(window.location.search);
-
-const selectedService = urlParams.get("service");
-const selectedPackage = urlParams.get("package");
-
-
-policyCheckbox.addEventListener("change", function() {
-
-    continueButton.disabled = !this.checked;
-
-});
-
-
-continueButton.addEventListener("click", function() {
-
-    if (!policyCheckbox.checked) {
-        return;
-    }
-
-    if (selectedService === "emotional" && selectedPackage) {
-
-        window.location.href =
-            "emotional-booking.html?service=" +
-            encodeURIComponent(selectedService) +
-            "&package=" +
-            encodeURIComponent(selectedPackage);
-
-    }
-
-});
-
-</script>
 </body>
 </html>
