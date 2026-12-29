@@ -399,3 +399,12 @@ textarea { resize: vertical; min-height: 90px; }
     cursor: pointer;
     text-decoration: underline;
 }
+
+
+/* Long menu: let it scroll on short screens */
+.adm-sidebar {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+}

@@ -373,6 +373,18 @@ function showApp() {
 
 async function verifyAdmin() {
 
+    let session = loadSession();
+
+    if (session && session.expires_at - 60 < Date.now() / 1000) {
+        await refreshSession();
+        session = loadSession();
+    }
+
+    if (session && !isStepped(session.access_token)) {
+        const passed = await passSecondStep(session.access_token);
+        if (passed.stepped) keepSession(passed);
+    }
+
     try {
         await rpc("admin_get_dashboard_overview");
     } catch (error) {
@@ -482,6 +494,63 @@ function statCard(label, value) {
 
 }
 
+// Work waiting for you. Each card opens its section.
+function actionRequired() {
+
+    const box = el("div", { class: "adm-grid" }, [el("p", { class: "adm-muted", text: "Checking..." })]);
+
+    function countStatus(rows, statuses) {
+        return (rows || []).filter(function(row) { return statuses.indexOf(row.status) !== -1; }).length;
+    }
+
+    const items = [
+        { label: "Paid bookings to confirm", page: "bookings",
+          open: function() { bookingState.status = "pending"; bookingState.showUnpaid = false; bookingState.search = ""; bookingState.offset = 0; },
+          count: rpc("admin_get_bookings", { p_status: "pending", p_limit: 1, p_include_unpaid: false }).then(function(r) { return Number(r.total || 0); }) },
+        { label: "New enquiries", page: "enquiries",
+          open: function() { enquiryState.status = "new"; enquiryState.offset = 0; },
+          count: rpc("admin_get_contact_enquiries", { p_status: "new", p_limit: 1, p_offset: 0 }).then(function(r) { return Number(r.total || 0); }) },
+        { label: "New custom requests", page: "custom-requests",
+          open: function() { customRequestState.status = "new"; customRequestState.offset = 0; },
+          count: rpc("admin_get_custom_requests", { p_status: "new", p_limit: 1, p_offset: 0 }).then(function(r) { return Number(r.total || 0); }) },
+        { label: "Partner applications", page: "referral-partners",
+          count: rpc("admin_get_referral_partners").then(function(r) { return countStatus(r, ["pending"]); }) },
+        { label: "Open withdrawals", page: "referral-withdrawals",
+          open: function() { referralWithdrawalStatus = "all"; },
+          count: rpc("admin_get_referral_withdrawals").then(function(r) { return countStatus(r, ["pending", "approved", "processing"]); }) },
+        { label: "UNFOLD orders to review", page: "unfold", ownerOnly: true,
+          count: rpc("admin_unfold_list_editions").then(function(r) {
+              return (r || []).reduce(function(sum, e) { return sum + Number(e.needs_review || 0); }, 0);
+          }) }
+    ];
+
+    Promise.allSettled(items.map(function(item) { return item.count; })).then(function(results) {
+
+        box.replaceChildren();
+
+        results.forEach(function(result, index) {
+
+            const item = items[index];
+            const ok = result.status === "fulfilled";
+
+            // UNFOLD is for the owner only, so hide it from other admins
+            if (!ok && item.ownerOnly) return;
+
+            const card = statCard(item.label, ok ? result.value : "Could not load");
+            const link = el("a", { href: "#" + item.page, class: "adm-stat", style: "color:inherit;text-decoration:none",
+                onClick: function() { if (item.open) item.open(); } });
+
+            link.append.apply(link, Array.from(card.childNodes));
+            box.appendChild(link);
+
+        });
+
+    });
+
+    return box;
+
+}
+
 async function renderOverview() {
 
     const view = $("view");
@@ -512,6 +581,19 @@ async function renderOverview() {
         el("h1", { class: "adm-page-title", text: "Overview" }),
         el("p", { class: "adm-page-sub", text: "A snapshot of your business." }),
 
+        el("h2", { class: "adm-section-title", text: "Action Required" }),
+        actionRequired(),
+        el("div", { class: "adm-grid" }, [
+            el("a", { href: "#refunds", class: "adm-stat", style: "color:inherit;text-decoration:none" }, [
+                el("span", { text: "Refunds to review" }),
+                el("strong", { text: String(refunds.pending_review || 0) })
+            ]),
+            el("a", { href: "#refunds", class: "adm-stat", style: "color:inherit;text-decoration:none" }, [
+                el("span", { text: "Refunds processing" }),
+                el("strong", { text: String(refunds.processing || 0) })
+            ])
+        ]),
+
         el("h2", { class: "adm-section-title", text: "Bookings" }),
         el("div", { class: "adm-grid" }, [
             statCard("Pending", bookings.pending || 0),
@@ -528,10 +610,8 @@ async function renderOverview() {
             statCard("Paid orders", orders.paid || 0)
         ]),
 
-        el("h2", { class: "adm-section-title", text: "Needs attention" }),
+        el("h2", { class: "adm-section-title", text: "Payments" }),
         el("div", { class: "adm-grid" }, [
-            statCard("Refunds to review", refunds.pending_review || 0),
-            statCard("Refunds processing", refunds.processing || 0),
             statCard("Payments pending", payments.pending || 0),
             statCard("Payments failed", payments.failed || 0)
         ]),
@@ -556,31 +636,6 @@ const bookingState = {
     offset: 0,
     showUnpaid: false
 };
-
-let paymentMap = { loadedAt: 0, map: {} };
-
-// Which orders are paid (so we never confirm an unpaid hold)
-async function loadPaymentMap() {
-
-    if (Date.now() - paymentMap.loadedAt < 30000) return paymentMap.map;
-
-    const result = await rpc("admin_get_customer_orders", {
-        p_status: null,
-        p_limit: 200,
-        p_offset: 0
-    });
-
-    const map = {};
-
-    (result.orders || []).forEach(function(order) {
-        map[order.id] = order.payment_status;
-    });
-
-    paymentMap = { loadedAt: Date.now(), map: map };
-
-    return map;
-
-}
 
 function statusBadge(status) {
 
@@ -931,7 +986,6 @@ async function renderBookings() {
         pager.replaceChildren();
 
         let result;
-        let payments;
 
         try {
 
@@ -939,10 +993,9 @@ async function renderBookings() {
                 p_status: bookingState.status === "all" ? null : bookingState.status,
                 p_search: bookingState.search || null,
                 p_limit: PAGE_SIZE,
-                p_offset: bookingState.offset
+                p_offset: bookingState.offset,
+                p_include_unpaid: bookingState.showUnpaid
             });
-
-            payments = await loadPaymentMap();
 
         } catch (error) {
             list.replaceChildren();
@@ -950,31 +1003,20 @@ async function renderBookings() {
             return;
         }
 
-        const all = result.bookings || [];
-
-        const shown = all.filter(function(booking) {
-            const orderId = booking.booking_group_id;
-            return bookingState.showUnpaid || payments[orderId] === "successful";
-        });
-
-        const hidden = all.length - shown.length;
+        const shown = result.bookings || [];
 
         list.replaceChildren();
 
         if (shown.length === 0) {
             list.appendChild(el("div", { class: "adm-empty", text:
-                hidden > 0
-                    ? hidden + " unpaid booking hold(s) are hidden. Tick \"Show unpaid holds\" to see them."
-                    : "No bookings found." }));
+                bookingState.showUnpaid
+                    ? "No bookings found."
+                    : "No paid bookings found. Tick \"Show unpaid holds\" to include unpaid ones." }));
         }
 
         shown.forEach(function(booking) {
-            list.appendChild(bookingCard(booking, payments[booking.booking_group_id], load));
+            list.appendChild(bookingCard(booking, booking.payment_status, load));
         });
-
-        if (hidden > 0 && shown.length > 0) {
-            list.appendChild(el("p", { class: "adm-muted", text: hidden + " unpaid hold(s) hidden on this page." }));
-        }
 
         const total = result.total || 0;
         const from = total === 0 ? 0 : bookingState.offset + 1;
@@ -1014,6 +1056,7 @@ async function renderBookings() {
 
     unpaidBox.addEventListener("change", function() {
         bookingState.showUnpaid = unpaidBox.checked;
+        bookingState.offset = 0;
         load();
     });
 
@@ -1030,9 +1073,6 @@ async function renderBookings() {
         }, 400);
 
     });
-
-    // Fresh payment information every time bookings change
-    paymentMap.loadedAt = 0;
 
     load();
 
@@ -1594,7 +1634,7 @@ async function renderRefunds() {
         ["processing", "Processing"],
         ["refunded", "Refunded"],
         ["declined", "Declined"],
-        ["failed", "Failed"],
+        ["refund_failed", "Failed"],
         ["cancelled", "Cancelled"]
     ];
 
@@ -1881,6 +1921,33 @@ async function renderRefunds() {
 
                 }
 
+                if (["under_review", "approved", "processing"].indexOf(item.refund_status) !== -1) {
+
+                    addAction("Link order", function() {
+
+                        let linkedTo = "";
+
+                        openModal({
+                            title: "Link this refund to an order",
+                            message: "Only needed if completing the refund says the order is missing. Request is from " + item.customer_name + " (" + item.customer_email + ").",
+                            reasonLabel: "Booking, order or payment reference",
+                            confirmText: "Link order",
+                            onConfirm: async function(reference) {
+                                linkedTo = await rpc("admin_link_refund_order", {
+                                    p_refund_request_id: id,
+                                    p_reference: reference
+                                });
+                            },
+                            onDone: function() {
+                                toast("Linked to the order of " + linkedTo);
+                                load();
+                            }
+                        });
+
+                    });
+
+                }
+
                 if (item.refund_status === "approved") {
 
                     addAction("Start processing", function() {
@@ -2050,6 +2117,100 @@ async function renderRefunds() {
 // ---------------------------------------------------------
 // REFERRAL PARTNERS
 // ---------------------------------------------------------
+
+// Read-only copy of what a partner sees. No actions, no sign-in as the partner.
+function partnerDashboardButton(partner) {
+
+    const panel = el("div", { class: "adm-details", hidden: true });
+
+    const button = actionButton("View partner's dashboard", async function() {
+
+        panel.hidden = !panel.hidden;
+
+        if (panel.hidden) return;
+
+        panel.replaceChildren(el("p", { class: "adm-muted", text: "Loading..." }));
+
+        let d;
+
+        try {
+            d = await rpc("admin_get_partner_dashboard", { p_partner_id: partner.id });
+        } catch (error) {
+            panel.hidden = true;
+            handleError(error);
+            return;
+        }
+
+        panel.replaceChildren(
+            el("p", { class: "adm-muted", text: "Read-only view" }),
+            el("div", { class: "adm-grid" }, [
+                statCard("Available balance", money(d.balance)),
+                statCard("Total earned", money(d.total_earned)),
+                statCard("Paid out", money(d.total_paid)),
+                statCard("Awaiting payout", money(d.reserved)),
+                statCard("Total clicks", d.clicks),
+                statCard("Successful referrals", d.successful)
+            ]),
+            el("dl", {}, [
+                kv("Referral code", d.referral_code),
+                kv("Commission rate", Number(d.commission_rate) + "%"),
+                kv("Clicks in last 30 days", d.clicks_30_days),
+                kv("Referred orders", d.referred_orders),
+                kv("Pending commissions", money(d.pending_commissions)),
+                kv("Bonuses claimed", money(d.bonuses_claimed)),
+                kv("Bank", d.bank_name),
+                kv("Account name", d.account_name),
+                kv("Account ending", d.account_ending)
+            ]),
+            el("h4", { text: "Recent activity" })
+        );
+
+        if (!d.activity.length) {
+            panel.appendChild(el("p", { class: "adm-muted", text: "No activity yet." }));
+        }
+
+        d.activity.forEach(function(row) {
+            panel.appendChild(el("p", { class: "adm-line", text:
+                row.type + " \u00B7 " + money(row.amount) + " \u00B7 " + row.status + " \u00B7 " +
+                formatStamp(row.date) + (row.reference ? " \u00B7 Ref: " + row.reference : "") }));
+        });
+
+    });
+
+    return el("div", {}, [button, panel]);
+
+}
+
+async function callFunction(name, payload) {
+
+    let session = loadSession();
+
+    if (session && session.expires_at - 60 < Date.now() / 1000) {
+        await refreshSession();
+        session = loadSession();
+    }
+
+    const response = await fetch(SUPABASE_URL + "/functions/v1/" + name, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + (session && session.access_token)
+        },
+        body: JSON.stringify(payload)
+    });
+
+    const result = await response.json().catch(function() { return {}; });
+
+    if (!result.success) throw new Error(result.message || "That did not work.");
+
+    return result.message;
+
+}
+
+function recoverPartner(partnerId, newEmail) {
+    return callFunction("partner-recover-account", { partnerId: partnerId, newEmail: newEmail });
+}
 
 async function renderReferralPartners() {
 
@@ -2288,6 +2449,27 @@ async function renderReferralPartners() {
 
                     viewButton,
                     details,
+                    partner.status === "active" || partner.status === "suspended" ? partnerDashboardButton(partner) : null,
+                    partner.status === "suspended" ? actionButton("Recover Account", function() {
+                        let done = "";
+                        openModal({
+                            title: "Recover " + partner.full_name + "'s account?",
+                            message: "Only after confirming their identity, for example by video call with ID. Their login moves to the new email, the PIN is cleared and withdrawals wait 48 hours.",
+                            reasonLabel: "New email address",
+                            confirmText: "Recover Account",
+                            onConfirm: async function(email) { done = await recoverPartner(partner.id, email); },
+                            onDone: function() { toast(done); renderReferralPartners(); }
+                        });
+                    }, "adm-btn-warn") : null,
+                    partner.status === "active" || partner.status === "suspended" ? actionButton("Reset withdrawal PIN", function() {
+                        openModal({
+                            title: "Reset PIN for " + partner.full_name + "?",
+                            message: "Only do this after confirming it is really them. They will need to set a new PIN.",
+                            confirmText: "Reset PIN",
+                            onConfirm: function() { return rpc("admin_reset_partner_pin", { p_partner_id: partner.id }); },
+                            onDone: function() { toast("PIN reset."); }
+                        });
+                    }) : null,
 
                     el("label", {
                         text: "Internal admin note"
@@ -3884,7 +4066,37 @@ function ufOrderCard(order) {
 }
 
 
+function newEditionCard() {
+    const name = ufInput("text", "", { maxlength: "80", placeholder: "UNFOLD Lagos" });
+    const city = ufInput("text", "", { maxlength: "40", placeholder: "Lagos" });
+    const year = ufInput("number", new Date().getFullYear() + 1, { min: "2026" });
+    const code = ufInput("text", "", { maxlength: "12", placeholder: "Letters and numbers, e.g. LAG27" });
+
+    return el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" }, [
+        el("h3", { text: "Create a new edition" }),
+        ufField("Edition name", name), ufField("City", city), ufField("Year", year), ufField("Ticket code", code),
+        el("div", { style: "margin-top:20px" }, [actionButton("Create edition", function() {
+            let slug = "";
+            openModal({
+                title: "Create this edition?",
+                message: "It starts hidden with sales closed.",
+                confirmText: "Create",
+                onConfirm: async function() {
+                    slug = await rpc("admin_unfold_create_edition", {
+                        p_name: name.value, p_city: city.value, p_year: Number(year.value), p_code: code.value });
+                },
+                onDone: function() { toast("Created. Ticket page: unfold/tickets.html?edition=" + slug); renderUnfold(); }
+            });
+        }, "adm-btn-gold")])
+    ])]);
+}
+
 async function renderUnfold() {
+    await renderUnfoldPage();
+    if (location.hash === "#unfold") $("view").appendChild(newEditionCard());
+}
+
+async function renderUnfoldPage() {
 
     const view = $("view");
 
@@ -4088,10 +4300,1066 @@ async function renderUnfold() {
 
 
 // ---------------------------------------------------------
+// SERVICES & PRICES
+// ---------------------------------------------------------
+
+async function renderServices() {
+
+    const view = $("view");
+    const list = el("div", {}, [el("p", { class: "adm-muted", text: "Loading services..." })]);
+
+    view.replaceChildren(
+        el("h1", { class: "adm-page-title", text: "Services & Prices" }),
+        el("p", { class: "adm-page-sub", text: "Changes go live on your website as soon as you save." }),
+        list
+    );
+
+    let services;
+
+    try {
+        services = await rpc("admin_get_services");
+    } catch (error) {
+        list.replaceChildren();
+        handleError(error);
+        return;
+    }
+
+    list.replaceChildren();
+
+    let content = {};
+
+    try {
+        (await apiCall("/rest/v1/site_service_content?select=*", { method: "GET" }))
+            .forEach(function(row) { content[row.code] = row; });
+    } catch (error) {
+        handleError(error);
+        return;
+    }
+
+    services.forEach(function(service) {
+
+        const current = content[service.code] || {};
+        const words = el("textarea", { rows: "3", maxlength: "300", style: "width:100%" });
+        words.value = current.description || "";
+        const file = el("input", { type: "file", accept: "image/*" });
+
+        const saveContent = actionButton("Save picture & words", function() {
+            openModal({
+                title: "Update " + service.name + "?",
+                message: "An empty description keeps the original words.",
+                confirmText: "Save",
+                onConfirm: async function() {
+                    const row = { code: service.code, description: words.value.trim() || null, image_url: current.image_url || null };
+                    if (file.files[0]) {
+                        const image = await shrinkImage(file.files[0]);
+                        const name = "service-" + Date.now() + (image.type === "image/webp" ? ".webp" : ".jpg");
+                        await apiCall("/storage/v1/object/site-images/" + name, { method: "POST", headers: { "Content-Type": image.type }, body: image });
+                        row.image_url = SUPABASE_URL + "/storage/v1/object/public/site-images/" + name;
+                    }
+                    await apiCall("/rest/v1/site_service_content", { method: "POST",
+                        headers: { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify(row) });
+                },
+                onDone: function() { toast("Saved."); renderServices(); }
+            });
+        });
+
+        const price = ufInput("number", service.price, { min: "100", step: "1" });
+        const active = el("input", { type: "checkbox" });
+        active.checked = !!service.active;
+
+        const save = actionButton("Save", function() {
+
+            const value = Number(price.value);
+
+            if (!Number.isFinite(value) || value < 100) {
+                toast("Enter a valid price.", true);
+                return;
+            }
+
+            openModal({
+                title: "Save " + service.name + "?",
+                message: "Customers will pay " + money(value) + (active.checked ? "." : ". It will show as unavailable."),
+                confirmText: "Save",
+                onConfirm: function() {
+                    return rpc("admin_update_service", { p_service_id: service.id, p_price: value, p_is_active: active.checked });
+                },
+                onDone: function() { toast("Saved."); renderServices(); }
+            });
+
+        }, "adm-btn-gold");
+
+        list.appendChild(el("article", { class: "adm-card" }, [
+            el("div", { class: "adm-card-body" }, [
+                el("h3", { text: service.name }),
+                el("p", { class: "adm-muted", text: service.category === "emotional_support" ? "Emotional Support" : "Love Experience" }),
+                ufField("Price (\u20A6)", price),
+                el("label", { class: "adm-check" }, [active, "Available"]),
+                save,
+                current.image_url ? el("img", { src: current.image_url, alt: service.name, style: "display:block;max-width:100%;border-radius:10px;margin-top:16px" }) : null,
+                ufField("Description", words),
+                ufField("Picture", file),
+                el("div", { style: "margin-top:16px" }, [saveContent])
+            ])
+        ]));
+
+    });
+
+}
+
+// ---------------------------------------------------------
+// ANNOUNCEMENTS
+// ---------------------------------------------------------
+
+async function renderAnnouncements() {
+
+    const view = $("view");
+
+    const label = ufInput("text", "", { maxlength: "30", placeholder: "e.g. NEWS or UNFOLD" });
+    const message = ufInput("text", "", { maxlength: "120", placeholder: "Your announcement" });
+    const link = ufInput("text", "", { placeholder: "Optional: /unfold/ or https://..." });
+    const ends = ufInput("date", "", { style: UF_DATE_STYLE });
+    const list = el("div", {}, [el("p", { class: "adm-muted", text: "Loading..." })]);
+
+    const publish = actionButton("Publish", function() {
+
+        if (message.value.trim().length < 3) {
+            toast("Please write a message.", true);
+            return;
+        }
+
+        openModal({
+            title: "Publish this announcement?",
+            message: message.value.trim(),
+            confirmText: "Publish",
+            onConfirm: function() {
+                return rpc("admin_publish_announcement", {
+                    p_label: label.value.trim(),
+                    p_message: message.value.trim(),
+                    p_link: link.value.trim(),
+                    // Shows until the end of the chosen day, Nigerian time
+                    p_ends_at: ends.value ? ends.value + "T23:59:59+01:00" : null
+                });
+            },
+            onDone: function() { toast("Published."); renderAnnouncements(); }
+        });
+
+    }, "adm-btn-gold");
+
+    view.replaceChildren(
+        el("h1", { class: "adm-page-title", text: "Announcements" }),
+        el("p", { class: "adm-page-sub", text: "Shown in the Latest Updates strip on your homepage." }),
+        el("article", { class: "adm-card" }, [
+            el("div", { class: "adm-card-body" }, [
+                ufField("Short label", label),
+                ufField("Message", message),
+                ufField("Link", link),
+                ufField("Show until (optional)", ends),
+                publish
+            ])
+        ]),
+        list
+    );
+
+    let rows;
+
+    try {
+        rows = await rpc("admin_get_announcements");
+    } catch (error) {
+        list.replaceChildren();
+        handleError(error);
+        return;
+    }
+
+    list.replaceChildren();
+
+    if (!rows.length) {
+        list.appendChild(el("div", { class: "adm-empty", text: "No announcements yet." }));
+    }
+
+    rows.forEach(function(row) {
+
+        const expired = row.ends_at && new Date(row.ends_at) < new Date();
+
+        list.appendChild(el("article", { class: "adm-card" }, [
+            el("div", { class: "adm-card-body" }, [
+                el("h3", { text: row.message }),
+                el("p", { class: "adm-muted", text: row.label + " \u00B7 " + (expired ? "ended" : row.status) +
+                    (row.ends_at ? " \u00B7 until " + formatStamp(row.ends_at) : "") }),
+                actionButton("Remove", function() {
+                    openModal({
+                        title: "Remove this announcement?",
+                        message: row.message,
+                        confirmText: "Remove",
+                        onConfirm: function() { return rpc("admin_delete_announcement", { p_id: row.id }); },
+                        onDone: function() { toast("Removed."); renderAnnouncements(); }
+                    });
+                }, "adm-btn-warn")
+            ])
+        ]));
+
+    });
+
+}
+
+// ---------------------------------------------------------
+// NOTIFICATIONS
+// ---------------------------------------------------------
+
+function showUnread(count) {
+
+    const link = document.querySelector('#sidebar a[data-route="notifications"]');
+
+    if (link) link.textContent = count ? "Notifications (" + count + ")" : "Notifications";
+
+    $("menu-button").title = count ? count + " unread notifications" : "";
+
+}
+
+async function refreshUnread() {
+
+    if ($("app").hidden || !loadSession()) return;
+
+    try {
+        showUnread((await rpc("admin_get_notifications")).unread);
+    } catch (error) {
+        // The count is only a convenience, so stay quiet
+    }
+
+}
+
+// Check again every minute while the dashboard is open
+setInterval(function() {
+    if (!document.hidden) refreshUnread();
+}, 60000);
+
+async function renderNotifications() {
+
+    const view = $("view");
+
+    view.replaceChildren(
+        el("h1", { class: "adm-page-title", text: "Notifications" }),
+        el("p", { class: "adm-muted", text: "Loading..." })
+    );
+
+    let data;
+
+    try {
+        data = await rpc("admin_get_notifications");
+    } catch (error) {
+        handleError(error);
+        return;
+    }
+
+    showUnread(data.unread);
+
+    async function markRead(id) {
+        try {
+            await rpc("admin_mark_notifications_read", { p_id: id });
+        } catch (error) {
+            handleError(error);
+        }
+    }
+
+    const cards = data.items.map(function(item) {
+
+        return el("article", { class: "adm-card" }, [
+            el("div", { class: "adm-card-body" }, [
+                el("h3", { text: (item.read_at ? "" : "\u25CF ") + item.title }),
+                el("p", { class: "adm-line", text: item.detail || "" }),
+                el("p", { class: "adm-note", text: formatStamp(item.created_at) }),
+                actionButton("Open", async function() {
+                    if (!item.read_at) await markRead(item.id);
+                    location.hash = item.page;
+                }, item.read_at ? "adm-btn-light" : "adm-btn-gold")
+            ])
+        ]);
+
+    });
+
+    view.replaceChildren.apply(view, [
+        el("h1", { class: "adm-page-title", text: "Notifications" }),
+        el("p", { class: "adm-page-sub", text: "The latest 50. Unread ones have a dot." }),
+        actionButton("Turn on phone notifications", async function() {
+            try {
+                toast(await window.lbPush.enable("admin", rpc));
+            } catch (error) {
+                toast(error.message, true);
+            }
+        }, "adm-btn-gold"),
+        data.unread ? actionButton("Mark all as read", async function() {
+            await markRead(null);
+            renderNotifications();
+        }) : null,
+        ...cards,
+        cards.length ? null : el("div", { class: "adm-empty", text: "No notifications yet." })
+    ].filter(Boolean));
+
+}
+
+// ---------------------------------------------------------
+// CUSTOMERS
+// ---------------------------------------------------------
+
+const customerState = { group: "all", search: "", min: 3 };
+
+async function renderCustomers() {
+
+    const view = $("view");
+    const list = el("div", {}, [el("p", { class: "adm-muted", text: "Loading customers..." })]);
+
+    const search = ufInput("search", customerState.search, { placeholder: "Name, email or phone" });
+    const min = ufInput("number", customerState.min, { min: "1" });
+    const group = el("select", {}, [
+        ["all", "All customers"], ["frequent", "Frequent"], ["returning", "Returning"],
+        ["first", "First-time"], ["inactive", "Inactive (12 months)"]
+    ].map(function(option) { return el("option", { value: option[0], text: option[1] }); }));
+    group.value = customerState.group;
+
+    let shownNow = [];
+
+    const subject = ufInput("text", "", { maxlength: "120" });
+    const body = el("textarea", { rows: "6", maxlength: "3000", style: "width:100%" });
+
+    const composer = el("article", { class: "adm-card" }, [
+        el("div", { class: "adm-card-body" }, [
+            el("h3", { text: "Message these customers" }),
+            el("p", { class: "adm-muted", text: "Goes to those in the list below who agreed to promotional emails. Each starts with their name." }),
+            ufField("Subject", subject),
+            ufField("Message", body),
+            actionButton("Send message", function() {
+
+                const emails = shownNow.filter(function(c) { return c.consent; }).map(function(c) { return c.email; });
+
+                if (subject.value.trim().length < 3 || body.value.trim().length < 10) {
+                    toast("Add a subject and a message.", true);
+                    return;
+                }
+
+                if (!emails.length || emails.length > 50) {
+                    toast(emails.length ? "Narrow the list to 50 or fewer who agreed." : "Nobody in this list agreed to emails.", true);
+                    return;
+                }
+
+                let result = "";
+
+                openModal({
+                    title: "Send to " + emails.length + " customer(s)?",
+                    message: subject.value.trim(),
+                    confirmText: "Send",
+                    onConfirm: async function() {
+                        result = await callFunction("send-customer-message",
+                            { emails: emails, subject: subject.value.trim(), message: body.value.trim() });
+                    },
+                    onDone: function() { toast(result); subject.value = ""; body.value = ""; }
+                });
+
+            }, "adm-btn-gold")
+        ])
+    ]);
+
+    view.replaceChildren(
+        el("h1", { class: "adm-page-title", text: "Customers" }),
+        el("p", { class: "adm-page-sub", text: "Everyone with a paid booking. UNFOLD attendees are not included." }),
+        ufField("Show", group),
+        ufField("Search", search),
+        ufField("Frequent = completed bookings in 12 months", min),
+        composer,
+        list
+    );
+
+    let customers = [];
+
+    function draw() {
+
+        const term = customerState.search.toLowerCase();
+
+        const shown = customers.filter(function(c) {
+            const inGroup = {
+                all: true,
+                frequent: c.frequent,
+                returning: c.returning_customer,
+                first: !c.returning_customer,
+                inactive: c.inactive
+            }[customerState.group];
+            return inGroup && (c.name + " " + c.email + " " + c.phone).toLowerCase().indexOf(term) !== -1;
+        });
+
+        shownNow = shown;
+
+        list.replaceChildren(el("p", { class: "adm-muted", text: shown.length + " customer(s)" }));
+
+        shown.forEach(function(c) {
+
+            const details = el("div", { class: "adm-details", hidden: true }, c.history.map(function(h) {
+                return el("p", { class: "adm-line", text: h.service + " \u00B7 " + formatStamp(h.date) + " \u00B7 " + h.status });
+            }));
+
+            const tag = c.frequent ? "Frequent customer" : c.returning_customer ? "Returning customer" : "First-time customer";
+
+            list.appendChild(el("article", { class: "adm-card" }, [
+                el("div", { class: "adm-card-body" }, [
+                    el("h3", { text: c.name }),
+                    el("p", { class: "adm-muted", text: tag + (c.inactive ? " \u00B7 Inactive" : "") }),
+                    el("dl", {}, [
+                        kv("Email", c.email),
+                        kv("Phone", c.phone),
+                        kv("Paid orders", c.orders),
+                        kv("Completed in 12 months", c.completed_12m),
+                        kv("Total paid", money(c.total_paid)),
+                        kv("First order", formatStamp(c.first_at)),
+                        kv("Latest order", formatStamp(c.last_at)),
+                        kv("Promotional emails", c.consent ? "Agreed" : "Not agreed")
+                    ]),
+                    actionButton("Booking history", function() { details.hidden = !details.hidden; }),
+                    actionButton("Send a gift", function() {
+                        giftDraft = { name: c.name, email: c.email, phone: c.phone };
+                        location.hash = "gifts";
+                    }),
+                    details
+                ])
+            ]));
+
+        });
+
+    }
+
+    async function load() {
+        try {
+            customers = await rpc("admin_get_customers", { p_frequent_min: customerState.min });
+            draw();
+        } catch (error) {
+            list.replaceChildren();
+            handleError(error);
+        }
+    }
+
+    group.addEventListener("change", function() { customerState.group = group.value; draw(); });
+    search.addEventListener("input", function() { customerState.search = search.value.trim(); draw(); });
+    min.addEventListener("change", function() { customerState.min = Math.max(1, Number(min.value) || 3); load(); });
+
+    load();
+
+}
+
+// ---------------------------------------------------------
+// HOMEPAGE SLIDES AND UNFOLD ATTENDEES
+// ---------------------------------------------------------
+
+async function apiCall(path, options) {
+    let session = loadSession();
+    if (session && session.expires_at - 60 < Date.now() / 1000) {
+        await refreshSession();
+        session = loadSession();
+    }
+    const headers = Object.assign({ "apikey": SUPABASE_KEY, "Authorization": "Bearer " + session.access_token }, options.headers);
+    const response = await fetch(SUPABASE_URL + path, Object.assign({}, options, { headers: headers }));
+    if (!response.ok) throw new Error("That did not work. Please try again.");
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
+}
+
+// Resizes to at most 1200 x 800 and compresses
+async function shrinkImage(file) {
+    const picture = await createImageBitmap(file);
+    const scale = Math.min(1, 1200 / picture.width, 800 / picture.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(picture.width * scale);
+    canvas.height = Math.round(picture.height * scale);
+    const paint = canvas.getContext("2d");
+    paint.fillStyle = "#fff";
+    paint.fillRect(0, 0, canvas.width, canvas.height);
+    paint.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    const toBlob = function(type) { return new Promise(function(done) { canvas.toBlob(done, type, 0.82); }); };
+    const webp = await toBlob("image/webp");
+    return webp && webp.type === "image/webp" ? webp : toBlob("image/jpeg");
+}
+
+async function renderSlides() {
+    const view = $("view");
+    const file = el("input", { type: "file", accept: "image/*" });
+    const preview = el("img", { alt: "Preview", hidden: true, style: "max-width:100%;border-radius:10px" });
+    const fields = [["label", "Small label", 40], ["title", "Title", 80], ["body", "Short text", 220],
+        ["button_text", "Button words", 30], ["link", "Button link (/page or https://)", 200]].map(function(f) {
+        return { key: f[0], label: f[1], input: ufInput("text", "", { maxlength: String(f[2]) }) };
+    });
+    const list = el("div", {});
+    let image = null;
+
+    file.addEventListener("change", async function() {
+        if (!file.files[0]) return;
+        try {
+            image = await shrinkImage(file.files[0]);
+            preview.src = URL.createObjectURL(image);
+            preview.hidden = false;
+        } catch (error) {
+            image = null;
+            toast("That picture could not be read.", true);
+        }
+    });
+
+    const publish = actionButton("Publish slide", function() {
+        const row = {};
+        fields.forEach(function(f) { row[f.key] = f.input.value.trim() || null; });
+        if (!image || !row.title) return toast("Add a picture and a title.", true);
+        if (row.link && !/^(https:\/\/|\/($|[^\/]))/.test(row.link)) return toast("Start the link with https:// or /", true);
+        openModal({
+            title: "Publish this slide?",
+            message: row.title,
+            confirmText: "Publish",
+            onConfirm: async function() {
+                const name = Date.now() + (image.type === "image/webp" ? ".webp" : ".jpg");
+                await apiCall("/storage/v1/object/site-images/" + name, { method: "POST", headers: { "Content-Type": image.type }, body: image });
+                row.image_url = SUPABASE_URL + "/storage/v1/object/public/site-images/" + name;
+                await apiCall("/rest/v1/site_slides", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row) });
+            },
+            onDone: function() { toast("Published."); renderSlides(); }
+        });
+    }, "adm-btn-gold");
+
+    view.replaceChildren(
+        el("h1", { class: "adm-page-title", text: "Homepage Slides" }),
+        el("p", { class: "adm-page-sub", text: "The newest five show first on your homepage slider." }),
+        el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" },
+            [ufField("Picture", file), preview].concat(fields.map(function(f) { return ufField(f.label, f.input); }), [el("div", { style: "margin-top:20px" }, [publish])]))]),
+        list
+    );
+
+    try {
+        const rows = await apiCall("/rest/v1/site_slides?select=*&order=created_at.desc", { method: "GET" });
+        rows.forEach(function(row) {
+            list.appendChild(el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" }, [
+                el("img", { src: row.image_url, alt: row.title, style: "max-width:100%;border-radius:10px" }),
+                el("h3", { text: row.title }),
+                actionButton("Remove", function() {
+                    openModal({
+                        title: "Remove this slide?", message: row.title, confirmText: "Remove",
+                        onConfirm: function() { return apiCall("/rest/v1/site_slides?id=eq." + row.id, { method: "DELETE" }); },
+                        onDone: function() { toast("Removed."); renderSlides(); }
+                    });
+                }, "adm-btn-warn")
+            ])]));
+        });
+    } catch (error) {
+        handleError(error);
+    }
+}
+
+async function renderAttendees() {
+    const view = $("view");
+    const group = el("select", {}, [["all", "Everyone"], ["returning", "More than one edition"], ["missed", "Never checked in"]]
+        .map(function(o) { return el("option", { value: o[0], text: o[1] }); }));
+    const search = ufInput("search", "", { placeholder: "Name, email or phone" });
+    const list = el("div", {}, [el("p", { class: "adm-muted", text: "Loading..." })]);
+    let people = [];
+    let shownNow = [];
+
+    const subject = ufInput("text", "", { maxlength: "120" });
+    const body = el("textarea", { rows: "6", maxlength: "3000", style: "width:100%" });
+    const composer = el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" }, [
+        el("h3", { text: "Invite these attendees" }),
+        el("p", { class: "adm-muted", text: "Goes only to those listed below who agreed to promotional emails." }),
+        ufField("Subject", subject),
+        ufField("Message", body),
+        actionButton("Send invitation", function() {
+            const emails = shownNow.filter(function(p) { return p.consent; }).map(function(p) { return p.email; });
+            if (subject.value.trim().length < 3 || body.value.trim().length < 10) return toast("Add a subject and a message.", true);
+            if (!emails.length) return toast("Nobody in this list agreed to emails.", true);
+            if (emails.length > 50) return toast("Narrow the list to 50 or fewer who agreed.", true);
+            let result = "";
+            openModal({
+                title: "Send to " + emails.length + " attendee(s)?",
+                message: subject.value.trim(),
+                confirmText: "Send",
+                onConfirm: async function() {
+                    result = await callFunction("send-customer-message",
+                        { emails: emails, subject: subject.value.trim(), message: body.value.trim() });
+                },
+                onDone: function() { toast(result); subject.value = ""; body.value = ""; }
+            });
+        }, "adm-btn-gold")
+    ])]);
+
+    function draw() {
+        const term = search.value.trim().toLowerCase();
+        const shown = people.filter(function(p) {
+            return (group.value === "all" || (group.value === "returning" ? p.editions > 1 : !p.attended)) &&
+                (p.name + " " + p.email + " " + p.phone).toLowerCase().indexOf(term) !== -1;
+        });
+        shownNow = shown;
+        list.replaceChildren.apply(list, [el("p", { class: "adm-muted", text: shown.length + " attendee(s)" })].concat(shown.map(function(p) {
+            return el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" }, [
+                el("h3", { text: p.name }),
+                el("dl", {}, [kv("Email", p.email), kv("Phone", p.phone || "Not given"), kv("Editions", p.edition_names),
+                    kv("Checked in", p.attended + " of " + p.editions), kv("Promotional emails", p.consent ? "Agreed" : "Not agreed")])
+            ])]);
+        })));
+    }
+
+    group.addEventListener("change", draw);
+    search.addEventListener("input", draw);
+    view.replaceChildren(
+        el("h1", { class: "adm-page-title", text: "UNFOLD Attendees" }),
+        el("p", { class: "adm-page-sub", text: "Paid tickets across real (non-test) editions." }),
+        ufField("Show", group), ufField("Search", search), composer, list
+    );
+
+    try {
+        people = await rpc("admin_get_attendees");
+        draw();
+    } catch (error) {
+        list.replaceChildren();
+        handleError(error);
+    }
+}
+
+// ---------------------------------------------------------
+// FAQS AND CONTACT DETAILS
+// ---------------------------------------------------------
+
+async function renderContent() {
+    const view = $("view");
+    const whatsapp = ufInput("tel", "", { placeholder: "2349044572365" });
+    const email = ufInput("email", "", { placeholder: "name@example.com" });
+    const question = ufInput("text", "", { maxlength: "200" });
+    const answer = el("textarea", { rows: "4", maxlength: "1500", style: "width:100%" });
+    const list = el("div", {});
+    const json = { "Content-Type": "application/json" };
+
+    const saveContacts = actionButton("Save contact details", function() {
+        const row = { id: 1, whatsapp: whatsapp.value.replace(/[^0-9]/g, "") || null, email: email.value.trim() || null };
+        if (row.whatsapp && !/^234[0-9]{10}$/.test(row.whatsapp)) return toast("Write the number as 234 followed by 10 digits.", true);
+        openModal({
+            title: "Change contact links?",
+            message: "WhatsApp: " + (row.whatsapp || "unchanged") + ". Email: " + (row.email || "unchanged") + ".",
+            confirmText: "Save",
+            onConfirm: function() {
+                return apiCall("/rest/v1/site_contacts", { method: "POST",
+                    headers: Object.assign({ "Prefer": "resolution=merge-duplicates" }, json), body: JSON.stringify(row) });
+            },
+            onDone: function() { toast("Saved."); }
+        });
+    }, "adm-btn-gold");
+
+    const addFaq = actionButton("Publish question", function() {
+        const row = { question: question.value.trim(), answer: answer.value.trim() };
+        if (row.question.length < 5 || row.answer.length < 5) return toast("Write a question and an answer.", true);
+        openModal({
+            title: "Publish this question?", message: row.question, confirmText: "Publish",
+            onConfirm: function() { return apiCall("/rest/v1/site_faqs", { method: "POST", headers: json, body: JSON.stringify(row) }); },
+            onDone: function() { toast("Published."); renderContent(); }
+        });
+    }, "adm-btn-gold");
+
+    const heroLabel = ufInput("text", "", { maxlength: "60" });
+    const headline = el("textarea", { rows: "3", maxlength: "120", style: "width:100%" });
+    const intro = el("textarea", { rows: "4", maxlength: "300", style: "width:100%" });
+    const saveHero = actionButton("Save homepage text", function() {
+        const row = { id: 1, label: heroLabel.value.trim() || null, headline: headline.value.trim() || null, intro: intro.value.trim() || null };
+        openModal({
+            title: "Change your homepage text?",
+            message: "An empty box keeps the original wording.",
+            confirmText: "Save",
+            onConfirm: function() {
+                return apiCall("/rest/v1/site_hero", { method: "POST",
+                    headers: Object.assign({ "Prefer": "resolution=merge-duplicates" }, json), body: JSON.stringify(row) });
+            },
+            onDone: function() { toast("Saved."); }
+        });
+    }, "adm-btn-gold");
+
+    view.replaceChildren(
+        el("h1", { class: "adm-page-title", text: "FAQs & Contacts" }),
+        el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" },
+            [el("h3", { text: "Homepage text" }), ufField("Small top line", heroLabel), ufField("Headline", headline), ufField("Introduction", intro), saveHero])]),
+        el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" },
+            [el("h3", { text: "Contact links" }), ufField("WhatsApp number", whatsapp), ufField("Email", email), saveContacts])]),
+        el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" },
+            [el("h3", { text: "Add a question" }), ufField("Question", question), ufField("Answer", answer), addFaq])]),
+        list
+    );
+
+    try {
+        const hero = await apiCall("/rest/v1/site_hero?select=*", { method: "GET" });
+        if (hero[0]) {
+            heroLabel.value = hero[0].label || "";
+            headline.value = hero[0].headline || "";
+            intro.value = hero[0].intro || "";
+        }
+        const contacts = await apiCall("/rest/v1/site_contacts?select=*", { method: "GET" });
+        if (contacts[0]) {
+            whatsapp.value = contacts[0].whatsapp || "";
+            email.value = contacts[0].email || "";
+        }
+        const rows = await apiCall("/rest/v1/site_faqs?select=*&order=created_at.asc", { method: "GET" });
+        rows.forEach(function(row) {
+            list.appendChild(el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" }, [
+                el("h3", { text: row.question }),
+                el("p", { class: "adm-line", text: row.answer }),
+                actionButton("Remove", function() {
+                    openModal({
+                        title: "Remove this question?", message: row.question, confirmText: "Remove",
+                        onConfirm: function() { return apiCall("/rest/v1/site_faqs?id=eq." + row.id, { method: "DELETE" }); },
+                        onDone: function() { toast("Removed."); renderContent(); }
+                    });
+                }, "adm-btn-warn")
+            ])]));
+        });
+    } catch (error) {
+        handleError(error);
+    }
+}
+
+// ---------------------------------------------------------
+// TESTIMONIALS
+// ---------------------------------------------------------
+
+async function renderTestimonials() {
+    const view = $("view");
+    const list = el("div", {}, [el("p", { class: "adm-muted", text: "Loading..." })]);
+    view.replaceChildren(
+        el("h1", { class: "adm-page-title", text: "Testimonials" }),
+        el("p", { class: "adm-page-sub", text: "Only approved comments show on your homepage (newest six)." }),
+        list
+    );
+    const address = "/rest/v1/site_testimonials";
+    try {
+        const rows = await apiCall(address + "?select=*&order=approved.asc,created_at.desc", { method: "GET" });
+        list.replaceChildren();
+        if (!rows.length) list.appendChild(el("div", { class: "adm-empty", text: "No testimonials yet." }));
+        rows.forEach(function(row) {
+            const change = function(title, options) {
+                openModal({
+                    title: title, message: row.comment, confirmText: "Yes",
+                    onConfirm: function() { return apiCall(address + "?id=eq." + row.id, options); },
+                    onDone: function() { toast("Done."); renderTestimonials(); }
+                });
+            };
+            list.appendChild(el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" }, [
+                el("h3", { text: row.name + (row.rating ? " \u00B7 " + "\u2605".repeat(row.rating) : "") }),
+                el("p", { class: "adm-line", text: row.comment }),
+                el("p", { class: "adm-muted", text: (row.approved ? "Showing" : "Waiting for approval") + " \u00B7 " + formatStamp(row.created_at) }),
+                actionButton(row.approved ? "Hide" : "Approve", function() {
+                    change(row.approved ? "Hide this comment?" : "Publish this comment?", {
+                        method: "PATCH", headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ approved: !row.approved })
+                    });
+                }, "adm-btn-gold"),
+                actionButton("Delete", function() { change("Delete this comment?", { method: "DELETE" }); }, "adm-btn-warn")
+            ])]));
+        });
+    } catch (error) {
+        list.replaceChildren();
+        handleError(error);
+    }
+}
+
+// ---------------------------------------------------------
+// ACTIVITY LOG
+// ---------------------------------------------------------
+
+async function renderActivity() {
+    const view = $("view");
+    const list = el("div", {}, [el("p", { class: "adm-muted", text: "Loading..." })]);
+    view.replaceChildren(
+        el("h1", { class: "adm-page-title", text: "Activity Log" }),
+        el("p", { class: "adm-page-sub", text: "The latest 100 admin actions." }),
+        list
+    );
+    try {
+        const rows = await rpc("admin_get_activity");
+        list.replaceChildren();
+        if (!rows.length) list.appendChild(el("div", { class: "adm-empty", text: "Nothing recorded yet." }));
+        rows.forEach(function(row) {
+            list.appendChild(el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" }, [
+                el("p", { class: "adm-line", text: row.description }),
+                el("p", { class: "adm-muted", text: formatStamp(row.created_at) })
+            ])]));
+        });
+    } catch (error) {
+        list.replaceChildren();
+        handleError(error);
+    }
+}
+
+// ---------------------------------------------------------
+// GIFTS AND WAYBILLS
+// ---------------------------------------------------------
+
+let giftDraft = {};
+
+async function renderGifts() {
+    const view = $("view");
+    const address = "/rest/v1/gift_deliveries";
+    const json = { "Content-Type": "application/json" };
+    const inputs = [["name", "Recipient name"], ["email", "Email"], ["phone", "Customer's phone number"], ["address", "Delivery address"], ["occasion", "Occasion"]]
+        .map(function(f) { return { key: f[0], label: f[1], input: ufInput("text", giftDraft[f[0]] || "", { maxlength: "200" }) }; });
+    giftDraft = {};
+    const list = el("div", {});
+
+    const add = actionButton("Add package", async function() {
+        const row = {};
+        inputs.forEach(function(f) { row[f.key] = f.input.value.trim() || null; });
+        if (!row.name) return toast("Add the recipient's name.", true);
+        try {
+            await apiCall(address, { method: "POST", headers: json, body: JSON.stringify(row) });
+            toast("Added.");
+            renderGifts();
+        } catch (error) {
+            handleError(error);
+        }
+    }, "adm-btn-gold");
+
+    view.replaceChildren(
+        el("h1", { class: "adm-page-title", text: "Gifts & Waybills" }),
+        el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" },
+            inputs.map(function(f) { return ufField(f.label, f.input); }).concat([add]))]),
+        list
+    );
+
+    try {
+        const rows = await apiCall(address + "?select=*&order=created_at.desc&limit=100", { method: "GET" });
+        rows.forEach(function(row) {
+            const courier = ufInput("text", row.courier || "", { maxlength: "80" });
+            const waybill = ufInput("text", row.waybill || "", { maxlength: "80" });
+            const status = el("select", {}, ["preparing", "sent", "delivered", "returned"].map(function(v) {
+                return el("option", { value: v, text: v.charAt(0).toUpperCase() + v.slice(1) });
+            }));
+            status.value = row.status;
+            list.appendChild(el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" }, [
+                el("h3", { text: row.name }),
+                el("p", { class: "adm-line", text: [row.email, row.phone, row.address, row.occasion].filter(Boolean).join(" \u00B7 ") }),
+                ufField("Courier name", courier), ufField("Courier's phone number", waybill), ufField("Status", status),
+                el("p", { class: "adm-muted", text: row.notified_at ? "Customer emailed " + formatStamp(row.notified_at) : "" }),
+                actionButton("Email delivery details to customer", function() {
+                    openModal({
+                        title: "Email " + row.name + "?",
+                        message: "Uses the saved courier name and phone number. Save any changes first.",
+                        confirmText: "Send",
+                        onConfirm: function() { return callFunction("send-gift-notice", { giftId: row.id }); },
+                        onDone: function() { toast("Customer emailed."); renderGifts(); }
+                    });
+                }),
+                actionButton("Save", async function() {
+                    try {
+                        await apiCall(address + "?id=eq." + row.id, { method: "PATCH", headers: json,
+                            body: JSON.stringify({ courier: courier.value.trim() || null, waybill: waybill.value.trim() || null, status: status.value }) });
+                        toast("Saved.");
+                    } catch (error) {
+                        handleError(error);
+                    }
+                }, "adm-btn-gold"),
+                actionButton("Delete", function() {
+                    openModal({
+                        title: "Delete this record?", message: row.name, confirmText: "Delete",
+                        onConfirm: function() { return apiCall(address + "?id=eq." + row.id, { method: "DELETE" }); },
+                        onDone: function() { renderGifts(); }
+                    });
+                }, "adm-btn-warn")
+            ])]));
+        });
+    } catch (error) {
+        handleError(error);
+    }
+}
+
+// ---------------------------------------------------------
+// UNFOLD FEEDBACK
+// ---------------------------------------------------------
+
+async function renderFeedback() {
+    const view = $("view");
+    const list = el("div", {}, [el("p", { class: "adm-muted", text: "Loading..." })]);
+    view.replaceChildren(
+        el("h1", { class: "adm-page-title", text: "UNFOLD Feedback" }),
+        el("p", { class: "adm-page-sub", text: "Share the link to unfold-feedback.html with attendees." }),
+        list
+    );
+    try {
+        const rows = await apiCall("/rest/v1/unfold_feedback?select=*&order=created_at.desc&limit=200", { method: "GET" });
+        const average = rows.length ? (rows.reduce(function(sum, r) { return sum + r.rating; }, 0) / rows.length).toFixed(1) : "-";
+        list.replaceChildren(el("p", { class: "adm-muted", text: rows.length + " response(s) \u00B7 average " + average + " of 5" }));
+        rows.forEach(function(row) {
+            list.appendChild(el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" }, [
+                el("h3", { text: "\u2605".repeat(row.rating) + " " + (row.name || "Anonymous") }),
+                el("p", { class: "adm-line", text: row.comment || "No comment" }),
+                el("p", { class: "adm-muted", text: formatStamp(row.created_at) }),
+                actionButton("Delete", function() {
+                    openModal({
+                        title: "Delete this feedback?",
+                        message: row.comment || "No comment",
+                        confirmText: "Delete",
+                        onConfirm: function() { return apiCall("/rest/v1/unfold_feedback?id=eq." + row.id, { method: "DELETE" }); },
+                        onDone: function() { toast("Deleted."); renderFeedback(); }
+                    });
+                }, "adm-btn-warn")
+            ])]));
+        });
+    } catch (error) {
+        list.replaceChildren();
+        handleError(error);
+    }
+}
+
+// UNFOLD menu items are for the owner only. The database enforces this too.
+async function applyRole() {
+    let role = "";
+    try {
+        role = await rpc("admin_my_role");
+    } catch (error) {
+        return;
+    }
+    ["unfold", "attendees", "feedback"].forEach(function(name) {
+        const link = document.querySelector('#sidebar a[data-route="' + name + '"]');
+        if (link) link.style.display = role === "owner" ? "" : "none";
+    });
+}
+
+// ---------------------------------------------------------
+// TWO-STEP SIGN-IN (authenticator app)
+// ---------------------------------------------------------
+
+async function mfaRequest(path, token, method, body) {
+    const response = await fetch(SUPABASE_URL + "/auth/v1/" + path, {
+        method: method || "GET",
+        headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + token },
+        body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await response.json().catch(function() { return null; });
+    if (!response.ok) throw new Error((data && (data.msg || data.message)) || "That did not work.");
+    return data;
+}
+
+async function checkCode(token, factorId, code) {
+    const challenge = await mfaRequest("factors/" + factorId + "/challenge", token, "POST");
+    return mfaRequest("factors/" + factorId + "/verify", token, "POST", { challenge_id: challenge.id, code: code });
+}
+
+// Full-screen box asking for the 6-digit code
+function askForCode(note) {
+    return new Promise(function(done) {
+        const input = el("input", { type: "text", inputmode: "numeric", maxlength: "6", autocomplete: "one-time-code", style: "width:100%;box-sizing:border-box;padding:14px;font-size:20px;text-align:center" });
+        const box = el("div", { style: "position:fixed;inset:0;z-index:9999;background:#0b1730;display:flex;align-items:center;justify-content:center;padding:20px" });
+        const close = function(value) { box.remove(); done(value); };
+        box.appendChild(el("div", { style: "background:#fff;color:#172f50;border-radius:16px;padding:24px;width:100%;max-width:340px;text-align:center" }, [
+            el("h2", { text: "Two-step sign-in" }),
+            el("p", { text: note || "Enter the 6-digit code from your authenticator app." }),
+            input,
+            el("div", { style: "margin-top:16px;display:flex;gap:10px;justify-content:center" }, [
+                actionButton("Cancel", function() { close(null); }),
+                actionButton("Continue", function() { close(input.value.trim()); }, "adm-btn-gold")
+            ])
+        ]));
+        document.body.appendChild(box);
+        input.focus();
+    });
+}
+
+// Returns a new, fully verified session, or the old token if two-step is off
+async function passSecondStep(token) {
+    const user = await mfaRequest("user", token);
+    const factor = (user.factors || []).find(function(f) { return f.status === "verified" && f.factor_type === "totp"; });
+    if (!factor) return { access_token: token, stepped: false };
+    let note = "";
+    for (;;) {
+        const code = await askForCode(note);
+        if (code === null) throw new AuthError("Sign in cancelled.");
+        try {
+            const session = await checkCode(token, factor.id, code);
+            session.stepped = true;
+            return session;
+        } catch (error) {
+            note = "That code didn't work. Enter the newest code.";
+        }
+    }
+}
+
+function keepSession(data) {
+    const old = loadSession() || {};
+    saveSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+        email: old.email || (data.user && data.user.email) || ""
+    });
+}
+
+function isStepped(token) {
+    try {
+        return JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).aal === "aal2";
+    } catch (error) {
+        return false;
+    }
+}
+
+async function renderSecurity() {
+    const view = $("view");
+    const area = el("div", {}, [el("p", { class: "adm-muted", text: "Loading..." })]);
+    view.replaceChildren(el("h1", { class: "adm-page-title", text: "Sign-in Security" }), area);
+
+    let factors;
+    try {
+        if (loadSession().expires_at - 60 < Date.now() / 1000) await refreshSession();
+        factors = (await mfaRequest("user", loadSession().access_token)).factors || [];
+    } catch (error) {
+        handleError(error);
+        return;
+    }
+
+    if (factors.some(function(f) { return f.status === "verified"; })) {
+        area.replaceChildren(el("p", { text: "Two-step sign-in is ON for your account." }));
+        return;
+    }
+
+    area.replaceChildren(
+        el("p", { text: "Install an authenticator app (such as Google Authenticator) first." }),
+        actionButton("Set up two-step sign-in", async function() {
+            try {
+                const token = loadSession().access_token;
+                for (const f of factors) await mfaRequest("factors/" + f.id, token, "DELETE");
+                const made = await mfaRequest("factors", token, "POST",
+                    { factor_type: "totp", friendly_name: "Admin " + Date.now(), issuer: "Lovebirdslovemore" });
+                factors = [{ id: made.id }];
+                const code = el("input", { type: "text", inputmode: "numeric", maxlength: "6" });
+                area.replaceChildren(
+                    el("p", { text: "1. In your authenticator app, add an account using this setup key (type: time based):" }),
+                    el("p", { style: "font-family:monospace;font-size:18px;word-break:break-all;user-select:all", text: made.totp.secret }),
+                    el("a", { href: made.totp.uri, text: "Or tap here to open your authenticator app" }),
+                    el("p", { text: "2. Write the key on paper and keep it safe. It is your backup." }),
+                    ufField("3. Enter the 6-digit code", code),
+                    actionButton("Turn on", async function() {
+                        try {
+                            keepSession(await checkCode(token, made.id, code.value.trim()));
+                            toast("Two-step sign-in is on.");
+                            renderSecurity();
+                        } catch (error) {
+                            toast("That code didn't work. Enter the newest code.", true);
+                        }
+                    }, "adm-btn-gold")
+                );
+            } catch (error) {
+                toast(error.message, true);
+            }
+        }, "adm-btn-gold")
+    );
+}
+
+// ---------------------------------------------------------
 // NAVIGATION
 // ---------------------------------------------------------
 
 const views = {
+    security: renderSecurity,
+    feedback: renderFeedback,
+    gifts: renderGifts,
+    activity: renderActivity,
+    testimonials: renderTestimonials,
+    content: renderContent,
+    slides: renderSlides,
+    attendees: renderAttendees,
+    customers: renderCustomers,
+    notifications: renderNotifications,
+    announcements: renderAnnouncements,
+    services: renderServices,
     overview: renderOverview,
     bookings: renderBookings,
     refunds: renderRefunds,
@@ -4121,6 +5389,10 @@ function route() {
 
     views[current]();
 
+    applyRole();
+
+    refreshUnread();
+
 }
 
 window.addEventListener("hashchange", function() {
@@ -4139,9 +5411,44 @@ $("menu-button").addEventListener("click", function() {
 
 });
 
-$("logout-button").addEventListener("click", function() {
-    clearSession();
-    showLogin("");
+$("logout-button").addEventListener("click", async function() {
+
+    const button = $("logout-button");
+
+    button.disabled = true;
+
+    try {
+
+        let session = loadSession();
+
+        if (session && session.expires_at - 60 < Date.now() / 1000) {
+            await refreshSession();
+            session = loadSession();
+        }
+
+        // Ends the sign-in on the server too, on every device
+        if (session) {
+            const response = await fetch(SUPABASE_URL + "/auth/v1/logout?scope=global", {
+                method: "POST",
+                headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + session.access_token }
+            });
+            if (!response.ok) throw new Error("Sign out failed.");
+        }
+
+        clearSession();
+        showLogin("");
+
+    } catch (error) {
+
+        clearSession();
+        showLogin("Signed out on this device, but we couldn't confirm it with the server. Sign in and sign out again when you're online.");
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
 });
 
 
@@ -4361,6 +5668,8 @@ $("recovery-form").addEventListener("submit", async function(event) {
     button.textContent = "Saving...";
 
     try {
+
+        recoveryToken = (await passSecondStep(recoveryToken)).access_token;
 
         const response = await fetch(SUPABASE_URL + "/auth/v1/user", {
             method: "PUT",
