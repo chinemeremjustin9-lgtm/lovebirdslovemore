@@ -535,3 +535,36 @@ if (unfoldIntro) {
         })
         .catch(function () {});
 })();
+
+
+// Footer year updates itself
+(function () {
+    const year = new Date().getFullYear();
+    document.querySelectorAll("footer, footer *").forEach(function (el) {
+        el.childNodes.forEach(function (node) {
+            if (node.nodeType === 3) {
+                node.textContent = node.textContent.replace(/(©\s*)20\d\d/g, "$1" + year);
+            }
+        });
+    });
+})();
+
+
+// Footer wording from the dashboard. The year is added automatically.
+(function () {
+    const footer = document.querySelector("footer");
+    if (!footer) return;
+    fetch("https://mqikyjkuomgmedryzpay.supabase.co/rest/v1/site_hero?select=footer",
+        { headers: { apikey: "sb_publishable_x3kV_QEE3pE6XNy94FMdVA_NdvvvbsW" } })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (rows) {
+            if (!rows[0] || !rows[0].footer) return;
+            const line = Array.from(footer.querySelectorAll("*")).find(function (el) {
+                return Array.from(el.childNodes).some(function (n) {
+                    return n.nodeType === 3 && n.textContent.indexOf("©") !== -1;
+                });
+            });
+            if (line) line.textContent = "© " + new Date().getFullYear() + " " + rows[0].footer;
+        })
+        .catch(function () {});
+})();

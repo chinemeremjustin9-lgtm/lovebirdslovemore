@@ -4953,10 +4953,11 @@ async function renderContent() {
     const heroLabel = ufInput("text", "", { maxlength: "60" });
     const headline = el("textarea", { rows: "3", maxlength: "120", style: "width:100%" });
     const intro = el("textarea", { rows: "4", maxlength: "300", style: "width:100%" });
-    const saveHero = actionButton("Save homepage text", function() {
-        const row = { id: 1, label: heroLabel.value.trim() || null, headline: headline.value.trim() || null, intro: intro.value.trim() || null };
+    const footerText = ufInput("text", "", { maxlength: "150", placeholder: "Lovebirdslovemore. All rights reserved." });
+    const saveHero = actionButton("Save website text", function() {
+        const row = { id: 1, label: heroLabel.value.trim() || null, headline: headline.value.trim() || null, intro: intro.value.trim() || null, footer: footerText.value.trim() || null };
         openModal({
-            title: "Change your homepage text?",
+            title: "Change your website text?",
             message: "An empty box keeps the original wording.",
             confirmText: "Save",
             onConfirm: function() {
@@ -4970,7 +4971,7 @@ async function renderContent() {
     view.replaceChildren(
         el("h1", { class: "adm-page-title", text: "FAQs & Contacts" }),
         el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" },
-            [el("h3", { text: "Homepage text" }), ufField("Small top line", heroLabel), ufField("Headline", headline), ufField("Introduction", intro), saveHero])]),
+            [el("h3", { text: "Homepage and footer text" }), ufField("Small top line", heroLabel), ufField("Headline", headline), ufField("Introduction", intro), ufField("Footer wording (© and year are added for you)", footerText), saveHero])]),
         el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" },
             [el("h3", { text: "Contact links" }), ufField("WhatsApp number", whatsapp), ufField("Email", email), saveContacts])]),
         el("article", { class: "adm-card" }, [el("div", { class: "adm-card-body" },
@@ -4984,6 +4985,7 @@ async function renderContent() {
             heroLabel.value = hero[0].label || "";
             headline.value = hero[0].headline || "";
             intro.value = hero[0].intro || "";
+            footerText.value = hero[0].footer || "";
         }
         const contacts = await apiCall("/rest/v1/site_contacts?select=*", { method: "GET" });
         if (contacts[0]) {
